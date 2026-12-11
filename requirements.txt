@@ -1,0 +1,2 @@
+# M2 offline PoC only; application dependencies will be added in later stages.
+scikit-learn==1.10.0

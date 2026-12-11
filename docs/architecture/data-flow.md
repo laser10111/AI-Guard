@@ -1,0 +1,61 @@
+# Przepływy danych i kontrakt zdarzeń
+
+AG-008. **Projekt**, jeszcze bez API, bazy i połączeń sieciowych.
+
+```mermaid
+flowchart TD
+  USER["Użytkownik"] -->|"F01: dane logowania przez TLS"| AUTH["Edge: weryfikacja"]
+  AUTH -->|"F02: konta i sesje"| ACC["Baza Edge"]
+  AUTH -->|"F03: zdarzenie bez hasła"| OUT["Kolejka eksportera"]
+  PROXY["Proxy Edge"] -->|"F04: minimalny log HTTP"| OUT
+  OUT -->|"F05: HTTPS i token źródła"| COL["Kolektor Cloud"]
+  COL -->|"F06: zwalidowany zapis"| EVENTS["Baza zdarzeń"]
+  EVENTS -->|"F07: okna i cechy"| ANALYSIS["Reguły i ML"]
+  ANALYSIS -->|"F08: alert i uzasadnienie"| ALERTS["Baza alertów"]
+  EVENTS -->|"F09: autoryzowany odczyt"| PANEL["Panel"]
+  ALERTS -->|"F09: autoryzowany odczyt"| PANEL
+  ADMIN["Administrator"] -->|"F10: sesja admina przez TLS"| PANEL
+```
+
+| Przepływ | Dane | Kontrola projektowana | Dowód przyszłego testu |
+|---|---|---|---|
+| F01 | Login i hasło, żeton CSRF | TLS, limit prób, brak hasła w logach | T-AUTH-01, T-AUTH-03 |
+| F02 | Hashe haseł, skróty sesji, role | Argon2id, parametry SQL, uprawnienia pliku | T-AUTH-02, T-AUTH-04 |
+| F03 | Wynik logowania, pseudonim, czas UTC | Jawna lista pól, brak tokenów i treści żądania | T-LOG-01 |
+| F04 | Metoda, znormalizowana trasa, status, czas, request_id | JSON, bez query string, Cookie i Authorization | T-LOG-01, T-LOG-02 |
+| F05 | Paczka zdarzeń, tożsamość usługi | TLS z weryfikacją CA, osobny token na źródło, limit rozmiaru | T-API-01..04 |
+| F06 | Zdarzenie z server-side `received_at` | Unikalność `(source_id,event_id)`, transakcja, odrzucenie nieznanych pól | T-API-02..03 |
+| F07 | Liczniki z okien 5 minut | Brak haseł, stała definicja cech, oddzielenie danych oceny | T-ML-01..03 |
+| F08 | Identyfikator alertu, metoda, score, wersja modelu/reguł | Dane wejściowe traktowane jako niezaufany tekst | T-DET-01, T-UI-01 |
+| F09–10 | Filtrowane zdarzenia/alerty i sesja administratora | RBAC po stronie serwera, kodowanie HTML, CSRF, limity zapytań | T-UI-01..03 |
+
+## Minimalny kontrakt F05 (do implementacji w etapie 3)
+
+| Pole | Typ / ograniczenie | Pochodzenie |
+|---|---|---|
+| `schema_version` | Stałe `1` | Schemat, nie dowolny obiekt |
+| `event_id` | UUID, walidowany format | Źródło; stały podczas ponowienia |
+| `source_id` | Do 64 znaków z listy zarejestrowanych źródeł | Musi odpowiadać tokenowi, nie samemu payloadowi |
+| `source_type` | `edge_auth` albo `edge_proxy` | Rejestr kolektora |
+| `occurred_at` | ISO 8601 UTC | Źródło; zakres względem zegara kolektora |
+| `event_type` | Lista dozwolonych typów | Np. `login_success`, `login_failure`, `http_request` |
+| `subject_id` | Pseudonim syntetycznego konta lub null | Nigdy hasło ani pełne dane osobowe |
+| `request_id` | Do 64 znaków, bez znaków sterujących | Korelacja auth/proxy; nie identyfikator sesji |
+| `attributes` | Zamknięty schemat zależny od typu | Np. status HTTP, kod wyniku; bez dowolnego tekstu |
+
+Limity początkowe: 100 zdarzeń na paczkę, 64 KiB żądania, 2 KiB zdarzenia;
+walidacja ma następować przed kosztownym przetwarzaniem. Odpowiedź potwierdza trwały
+zapis paczki; błąd walidacji nie powoduje częściowego zapisu. Ponowienie tej samej
+paczki jest idempotentne: zapisane identyfikatory nie tworzą kolejnych rekordów.
+
+Zegar źródła: dopuszczalne do 60 s w przyszłości i 24 h opóźnienia; starsze zdarzenia
+trafiają do kontrolowanego odrzucenia z licznikiem. `received_at` zawsze ustala Cloud.
+Kolejka ma limit 10 000 zdarzeń; przepełnienie jest widocznym błędem telemetrycznym.
+Po 24 h zdarzenie nie jest automatycznie odtwarzane jako nowe. Są to parametry projektu,
+do zweryfikowania testami, nie obecne gwarancje działania.
+
+## Unikanie podwójnego liczenia
+
+Metryki logowania powstają wyłącznie z `edge_auth`. HTTP 401 z proxy nie jest drugim
+nieudanym logowaniem tej samej próby. Proxy służy analizie ruchu i korelacji po request_id.
+PoC od razu generuje zagregowane okna; jeszcze nie wykonuje agregacji surowych zdarzeń.

@@ -1,0 +1,38 @@
+# Granice zaufania i izolacja
+
+AG-009. Granica zaufania oznacza miejsce, w którym dane lub tożsamość wymagają ponownej
+weryfikacji. Sam fakt, że aplikacje działają na jednym PC, nie czyni danych wiarygodnymi.
+
+| ID | Granica | Co może zrobić strona niezaufana | Projektowane zabezpieczenie |
+|---|---|---|---|
+| TB01 | Przeglądarka → Edge | Podmienić formularz, ciasteczka i nagłówki, zgadywać hasła | TLS, CSRF, walidacja, bezpieczna sesja, limity prób |
+| TB02 | Proxy → aplikacja | Przekazać fałszywy adres i nietypową trasę | Backend bez portu hosta; ufanie forwarded headers wyłącznie znanemu proxy |
+| TB03 | Edge → Cloud | Sfałszować źródło, powtarzać i zalewać zdarzeniami | TLS/CA, token per źródło, zamknięty schemat, deduplikacja, limity |
+| TB04 | Proces → plik SQLite / log / sekret | Odczytać albo zmienić plik przy nadmiernych uprawnieniach | Dedykowane wolumeny, odrębne konta, minimum praw, brak montowania katalogów użytkownika |
+| TB05 | Dane → reguły i ML | Manipulować rozkładem lub etykietami | Wersjonowane syntetyczne dane, niezależne zbiory, brak automatycznego uczenia z niezweryfikowanych logów |
+| TB06 | Administrator → Cloud | Wywołać API bez roli, wstrzyknąć HTML przez log | Oddzielna tożsamość admina, RBAC backendu, escape, CSRF |
+| TB07 | Repozytorium / zależności → wykonanie | Dostarczyć sekret lub szkodliwą zależność | Przegląd diff, przypięte zależności, SCA/SAST, CI z minimalnymi prawami |
+
+## Faktyczna izolacja M2
+
+Dedykowana kopia `F:\workspace\AI-Guard-M2` i własne `.venv` z Python 3.13.15.
+Nie otwieramy portów ani nie odczytujemy rzeczywistych logów i prywatnych danych.
+Generator ma stały limit rozmiaru, ML używa jednego wątku, model nie jest zapisywany
+w pickle/joblib ani ładowany z pliku. Zwykłe `.venv` izoluje zależności, **nie uprawnienia
+procesu**. Ograniczenia Work nadal obowiązują. Weryfikacja zależna od niedostępnych
+pakietów musi mieć osobny wynik, bez zastępowania jej deklaracją PASS.
+
+GitHub Actions wykonuje testy na jednorazowym runnerze, bez sekretów projektu,
+z `contents: read`, limitem 10 minut i wyłączonym zachowaniem poświadczeń checkout.
+Nie używamy `pull_request_target` ani samodzielnie hostowanego runnera z dostępem do PC.
+
+## Docelowe laboratorium wykonawcze — jeszcze nie uruchomione
+
+`docker-compose.test.yml`, nazwa projektu `ai-guard-test`, oddzielne sieci Edge/Cloud
+i wolumeny z prefiksem projektu. Publikacja wyłącznie na `127.0.0.1`, bez `0.0.0.0`;
+brak uprzywilejowanych kontenerów, Docker socketu i montowania dysku hosta. Użytkownik
+nie-root, `no-new-privileges`, usunięte zbędne capabilities, limity pamięci/CPU.
+Sekrety testowe tworzone lokalnie, nigdy w obrazie lub historii Git.
+
+Uruchomienie usług wymaga sprawdzenia tych właściwości i obecności silnika kontenerów.
+Podczas M2 Docker nie został wykryty; nie przeprowadzono skanów sieci ani aktywnych ataków.

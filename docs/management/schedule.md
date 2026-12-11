@@ -1,0 +1,57 @@
+# Harmonogram projektu – AI Guard
+
+## 1. Informacje podstawowe
+
+- Rozpoczęcie realizacji: 29.11.2026
+- Planowane zakończenie: 31.01.2027
+- Tryb realizacji: indywidualny
+- Odpowiedzialność za wszystkie etapy: autor projektu
+
+Aktualizacja 11.12: proba M2 do 13.12.2026. Daty M3/M4 wymagaja potwierdzenia. Ponizsza tabela zachowuje pierwotny plan.
+
+## 2. Harmonogram etapów
+
+| Etap | Rozpoczęcie | Zakończenie | Wersja |
+|---|---|---|---|
+| 1. Fundament projektu | 29.11.2026 | 01.12.2026 | v0.0.1 |
+| 2. System logowania Edge | 02.12.2026 | 05.12.2026 | v0.1.0 |
+| 3. Centralny serwer Cloud | 06.12.2026 | 09.12.2026 | v0.2.0 |
+| 4. Klasyczna detekcja | 10.12.2026 | 10.12.2026 | v0.3.0 |
+| 5. Machine Learning | 11.12.2026 | 12.12.2026 | v0.4.0 |
+| 6. Dashboard administratora | 12.12.2026 | 19.12.2026 | v0.5.0 |
+| 7. Infrastruktura i DevSecOps | 20.12.2026 | 12.01.2027 | v0.9.0 |
+| 8. Audyt końcowy i wydanie | 13.01.2027 | 29.01.2027 | v1.0.0 |
+
+## 3. Kamienie milowe przedmiotu
+
+| ID | Termin | Oczekiwany rezultat |
+|---|---|---|
+| M1 | 16.10.2026 | Organizacja projektu i repozytorium |
+| M2 | 27.11.2026 | Architektura, model zagrożeń i backlog |
+| M3 | 11.12.2026 | Działające środowisko i przepływ end-to-end |
+| M4 | 12.12.2026 | Działająca analityka AI/ML, alerty i metryki |
+| M5 | 15.01.2027 | Wyniki testów i lista poprawek |
+| M6 | 16.01.2027 | Audyt techniczny i odbiór prototypu |
+| M7 | 31.01.2027 | Finalne repozytorium, dokumentacja i obrona |
+
+Terminy M1 i M2 poprzedzają rozpoczęcie indywidualnej realizacji projektu AI Guard. Zaległe artefakty zostaną przygotowane podczas pierwszego etapu. Indywidualny harmonogram wymaga uzgodnienia z prowadzącym.
+
+## 4. Cykl realizacji etapu
+
+1. Planowanie.
+2. Implementacja.
+3. Testy funkcjonalne.
+4. Audyt bezpieczeństwa.
+5. Działania korygujące.
+6. Ponowny audyt.
+7. Aktualizacja dokumentacji.
+8. Weryfikacja Security Gate.
+9. Integracja do develop po audycie. Wydanie na main wymaga zgody autora.
+
+## 5. Zarządzanie harmonogramem
+
+Harmonogram może być aktualizowany w przypadku wykrycia podatności, problemów integracyjnych lub konieczności rozszerzenia testów.
+
+Priorytetem jest poprawność i bezpieczeństwo działającego MVP. Funkcjonalności opcjonalne mogą zostać pominięte w przypadku ograniczeń czasowych.
+
+Dokumentacja i materiały dowodowe są przygotowywane równolegle z implementacją.
