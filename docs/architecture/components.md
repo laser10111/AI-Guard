@@ -1,0 +1,28 @@
+# Wykaz komponentów
+
+AG-010. Stan na M2: wszystkie komponenty aplikacyjne poniżej są **PLANOWANE**.
+Kod `poc/` jest jedynym zaimplementowanym eksperymentem.
+
+| ID | Komponent / technologia | Odpowiedzialność i dane | Strefa / dostęp | Etap |
+|---|---|---|---|---|
+| C01 | Proxy Edge / Nginx | TLS, limity, minimalny log HTTP bez treści żądań | Edge; docelowo `127.0.0.1:8443` | 2–3, utwardzenie 7 |
+| C02 | Edge / FastAPI, Jinja2 | Logowanie, role, sesje, zdarzenia uwierzytelniania | Prywatna sieć Edge; bez portu hosta | 2 |
+| C03 | SQLite Edge | Hashe Argon2id, skróty tokenów sesji, role, kolejka zdarzeń | Tylko proces Edge; osobny wolumen testowy | 2 |
+| C04 | Eksporter / Python | Odczyt oczyszczonych zdarzeń i logów proxy, ograniczone ponowienia | Edge; wyjście wyłącznie do kolektora | 3 |
+| C05 | Proxy Cloud / Nginx | TLS, rozdzielenie tras kolektora i panelu | Cloud; docelowo `127.0.0.1:9443` | 3, 7 |
+| C06 | Cloud / FastAPI | Walidacja, autoryzacja źródeł, deduplikacja, panel admina | Prywatna sieć Cloud | 3, 6 |
+| C07 | SQLite Cloud | Zdarzenia, konta administratorów, alerty i audyt | Tylko proces Cloud; niezależny wolumen | 3 |
+| C08 | Reguły / Python | Liczba nieudanych logowań, godzina i częstość | Cloud; okna czasowe, bez automatycznych blokad | 4 |
+| C09 | Isolation Forest / scikit-learn | Ocena tych samych okien, porównanie metryk | Offline PoC teraz; integracja dopiero w 5 | 1, 5 |
+| C10 | Panel / Jinja2, HTML, Bootstrap, Chart.js | Zdarzenia i alerty tylko dla admina | Cloud przez proxy; zasoby lokalne | 6 |
+| C11 | Docker Compose, Pytest, CI | Odtwarzanie labu i kontrole zmian | Osobny projekt testowy, bez socketu Docker w kontenerach | 1: testy PoC; 7: infrastruktura |
+
+Porty to projekt, nie aktualnie uruchomione usługi. Bezpieczeństwo etapów 2–3 obejmuje
+podstawowe TLS, IAM i izolację; etap 7 je automatyzuje i wzmacnia, a nie odkłada je na koniec.
+
+## Dlaczego taki stos
+
+Python jest wspólny dla API, analityki i testów; SQLite upraszcza uruchomienie na jednym
+komputerze. Isolation Forest jest niewielkim modelem działającym na CPU. Kontenery
+umożliwią oddzielenie stref bez płatnej chmury. Wersje przyszłych zależności zostaną
+sprawdzone przy implementacji, nie są deklarowane jako zainstalowane.

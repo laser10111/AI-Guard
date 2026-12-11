@@ -30,18 +30,19 @@ Gałąź: `stage-01-foundation`
 | AG-001 | Utworzenie repozytorium | P0 | DONE |
 | AG-002 | Przygotowanie struktury katalogów | P0 | DONE |
 | AG-003 | Konfiguracja środowiska Python | P0 | DONE |
-| AG-004 | Konfiguracja .gitignore | P0 | AUDIT |
+| AG-004 | Konfiguracja .gitignore | P0 | DONE |
 | AG-005 | Przygotowanie karty projektu | P0 | DONE |
-| AG-006 | Przygotowanie backlogu i harmonogramu | P0 | IN PROGRESS |
-| AG-007 | Diagram architektury | P0 | TODO |
-| AG-008 | Diagram przepływu danych | P0 | TODO |
-| AG-009 | Określenie granic zaufania | P0 | TODO |
-| AG-010 | Wykaz komponentów | P0 | TODO |
-| AG-011 | Model zagrożeń STRIDE | P0 | TODO |
-| AG-012 | Rejestr ryzyka | P0 | TODO |
-| AG-013 | Plan testów | P0 | TODO |
-| AG-014 | Audyt bezpieczeństwa | P0 | TODO |
-| AG-015 | Poprawki i ponowny audyt | P0 | TODO |
+| AG-006 | Przygotowanie backlogu i harmonogramu | P0 | DONE |
+| AG-007 | Diagram architektury | P0 | DONE |
+| AG-008 | Diagram przepływu danych | P0 | DONE |
+| AG-009 | Określenie granic zaufania | P0 | DONE |
+| AG-010 | Wykaz komponentów | P0 | DONE |
+| AG-011 | Model zagrożeń STRIDE | P0 | DONE |
+| AG-012 | Rejestr ryzyka | P0 | DONE |
+| AG-013 | Plan testów | P0 | DONE |
+| AG-014 | Audyt bezpieczeństwa | P0 | DONE |
+| AG-015 | Poprawki i ponowny audyt | P0 | DONE |
+| AG-077 | PoC Isolation Forest i porownanie z regulami | P0 | DONE |
 
 ## 3. Etap 2 – System logowania Edge
 

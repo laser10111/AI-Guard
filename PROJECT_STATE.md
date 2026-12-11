@@ -1,3 +1,9 @@
+# Stan na 11.12.2026 po przygotowaniu M2
+
+Pakiet na 13 grudnia: [lista odbiorowa](docs/management/m2-checklist.md). Architektura, STRIDE, rejestr ryzyka i PoC sa gotowe do proby. Testy i wyniki: [raport](docs/security/audits/stage-01.md). Utworzono develop od main. Kolejny krok po integracji: przeglad autora i proba M2. Daty M3/M4 do uzgodnienia.
+
+## Archiwum przekazania sprzed prac M2
+
 # PROJECT_STATE.md — stan projektu i przekazanie do Work
 
 Data weryfikacji: 11.12.2026 (stan repozytorium przed dodaniem plików przekazania).

@@ -7,6 +7,8 @@
 - Tryb realizacji: indywidualny
 - Odpowiedzialność za wszystkie etapy: autor projektu
 
+Aktualizacja 11.12: proba M2 do 13.12.2026. Daty M3/M4 wymagaja potwierdzenia. Ponizsza tabela zachowuje pierwotny plan.
+
 ## 2. Harmonogram etapów
 
 | Etap | Rozpoczęcie | Zakończenie | Wersja |
@@ -44,7 +46,7 @@ Terminy M1 i M2 poprzedzają rozpoczęcie indywidualnej realizacji projektu AI G
 6. Ponowny audyt.
 7. Aktualizacja dokumentacji.
 8. Weryfikacja Security Gate.
-9. Scalenie zmian z gałęzią main.
+9. Integracja do develop po audycie. Wydanie na main wymaga zgody autora.
 
 ## 5. Zarządzanie harmonogramem
 

@@ -1,0 +1,99 @@
+{
+  "by_scenario": {
+    "brute_force": {
+      "count": 40,
+      "ml_alerts": 40,
+      "rules_alerts": 40
+    },
+    "legitimate_burst": {
+      "count": 20,
+      "ml_alerts": 19,
+      "rules_alerts": 20
+    },
+    "legitimate_night": {
+      "count": 42,
+      "ml_alerts": 0,
+      "rules_alerts": 42
+    },
+    "normal": {
+      "count": 418,
+      "ml_alerts": 0,
+      "rules_alerts": 0
+    },
+    "overlapping_attack": {
+      "count": 40,
+      "ml_alerts": 0,
+      "rules_alerts": 0
+    },
+    "password_spray": {
+      "count": 40,
+      "ml_alerts": 39,
+      "rules_alerts": 0
+    }
+  },
+  "experiment": "AG-077 synthetic feasibility only",
+  "features": [
+    "attempts",
+    "failures",
+    "distinct_users",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "limitations": [
+    "Synthetic data do not establish production accuracy.",
+    "Overlapping attacks may be indistinguishable from normal traffic.",
+    "Calibration target is not a guaranteed test false-positive rate.",
+    "No model serialization, network access or live event ingestion."
+  ],
+  "metrics": {
+    "isolation_forest": {
+      "f1": 0.7247706422018348,
+      "false_positive_rate": 0.03958333333333333,
+      "fn": 41,
+      "fp": 19,
+      "precision": 0.8061224489795918,
+      "recall": 0.6583333333333333,
+      "tn": 461,
+      "tp": 79
+    },
+    "rules": {
+      "f1": 0.36036036036036034,
+      "false_positive_rate": 0.12916666666666668,
+      "fn": 80,
+      "fp": 62,
+      "precision": 0.39215686274509803,
+      "recall": 0.3333333333333333,
+      "tn": 418,
+      "tp": 40
+    }
+  },
+  "model": {
+    "calibration_false_alarm_target": 0.02,
+    "contamination": "auto",
+    "max_samples": 256,
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "threshold": -0.6583727225983381
+  },
+  "rules": "failures >= 5 OR attempts >= 20 OR hour < 6",
+  "seed": 20261211,
+  "sha256": {
+    "calibration": "16ef733ff5f03edfafccf90923f58cda380ada6e4bf667816465e39f554d997e",
+    "test": "b66c2fa5bd48a42cbf038a221d40633c3eb95a40edef565b06c5b3f31913e04f",
+    "train": "5542f4567776c219fd9740ae17ccf47c6d889d9d921b2ad9364953ad5c2347d7"
+  },
+  "split_sizes": {
+    "calibration": 240,
+    "test": 600,
+    "test_attacks": 120,
+    "train": 720
+  },
+  "versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "python": "3.13.18",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0"
+  }
+}
