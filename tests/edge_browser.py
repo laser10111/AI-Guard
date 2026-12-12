@@ -1,5 +1,6 @@
 """Headless Chrome on the disposable Linux runner, with certificate checks enabled."""
 import secrets
+import time
 from pathlib import Path
 
 import httpx
@@ -28,6 +29,16 @@ def main():
             return "/element/" + post("/element", {"using": "css selector",
                                                     "value": selector})[ELEMENT]
 
+        def wait_for_page(path, marker):
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                address = driver.get(session + "/url").json()["value"]
+                page = driver.get(session + "/source").json()["value"]
+                if address == URL + path and marker in page:
+                    return
+                time.sleep(0.1)
+            raise AssertionError(f"Expected page did not load: {path}")
+
         try:
             password = secrets.token_urlsafe(24)
             Store(Path("runtime/edge/edge.sqlite3")).create_user("browser-user", password, "user")
@@ -35,13 +46,11 @@ def main():
             for field, value in (("username", "browser-user"), ("password", password)):
                 post(element(f"input[name={field}]") + "/value", {"text": value})
             post(element("button") + "/click", {})
-            page = driver.get(session + "/source").json()["value"]
-            if "browser-user" not in page:
-                reason = next((s for s in ("Forbidden", "Invalid form", "Service unavailable",
-                                           "Nieprawidłowy", "Za dużo prób") if s in page), "unexpected page")
-                raise AssertionError(f"Browser login failed: {reason}")
+            wait_for_page("/", "browser-user")
             post(element("button") + "/click", {})
-            assert driver.get(session + "/url").json()["value"] == URL + "/login"
+            wait_for_page("/login", 'name="password"')
+            post("/url", {"url": URL + "/"})
+            wait_for_page("/login", 'name="password"')
             print("Chrome verified certificate, form login and logout")
         finally:
             driver.delete(session)

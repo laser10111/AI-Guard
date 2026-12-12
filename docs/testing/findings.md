@@ -12,4 +12,5 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 | E06 średnie | Wspólny katalog Windows dziedziczył zbyt szeroki odczyt klucza. | Usunięto testową parę z tej sesji. Opcja --lab i kontrola ACL. Windows CI PASS, konfiguracja docelowego PC BLOCKED. |
 | E07 niskie | Kilka instalacji OpenSSL powodowało błąd PowerShell. | Wybór pierwszego programu z PATH. Windows CI PASS. |
 | E08 niskie | Niejednoznaczny Origin i normalizacja znaków spoza ASCII były dopuszczane przed walidacją. | Wymagany jeden Origin, sprawdzenie ASCII przed zmianą wielkości liter. T-AUTH-14 PASS. |
-| E09 niskie | Próba Windows wypisywała HTML formularza z jednorazowego środowiska CI, w tym losową wartość CSRF bez ciasteczka. | Wyjście curl przekierowano do NUL. Kontrola logów przy ponowieniu. |
+| E09 niskie | Próba Windows wypisywała HTML formularza z jednorazowego środowiska CI, w tym losową wartość CSRF bez ciasteczka. | Wyjście curl przekierowano do NUL. Kontrola logów Windows w 48948850826 PASS. |
+| E10 test | W 48948850826 odczyt adresu tuż po kliknięciu Wyloguj nie potwierdził przekierowania. | Test oczekuje do 10 s na adres i formularz, po czym sprawdza ponownie stronę chronioną. Wynik w CI danego PR. |
