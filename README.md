@@ -60,7 +60,8 @@ wystarczy przejść do katalogu repozytorium, ustawić zmienną $lab i wykonać 
 
 W osobnym profilu laboratoryjnym otwórz [formularz](https://127.0.0.1:8443/login).
 Przy lokalnym certyfikacie samopodpisanym sprawdź odcisk SHA-256 przed dopuszczeniem
-wyjątku wyłącznie dla tej usługi. Jeśli przeglądarka odmawia, przerwij próbę.
+wyjątku wyłącznie dla tej usługi. Jeśli odcisk różni się lub przeglądarka odmawia,
+przerwij próbę przed wpisaniem danych. Taką sytuację w Work opisuje [E11](docs/testing/findings.md).
 Nie wprowadzaj globalnego zaufania. Odcisk sprawdzisz też w drugim PowerShellu po ustawieniu $lab.
 
 ```powershell

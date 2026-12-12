@@ -61,6 +61,10 @@ Gałąź: `stage-02-auth`
 | AG-024 | Testy funkcjonalne | P0 | DONE |
 | AG-025 | Audyt, poprawki i retest | P0 | DONE |
 
+AG-024 i AG-025 zaliczono w CI na `develop`. Lokalnie odtworzono testy i audyt pakietów.
+Do pokazu na PC pozostaje potwierdzenie certyfikatu HTTPS i próba w przeglądarce
+([E11](../testing/findings.md), BLOCKED). [Porównanie z CI](../evidence/stage-02/verification.md).
+
 ## 4. Etap 3 – Centralny serwer Cloud
 
 Gałąź: `stage-03-cloud`
