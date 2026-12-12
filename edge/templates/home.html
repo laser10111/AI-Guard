@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Guard — sesja</title></head>
+<body><main>
+<h1>AI Guard Edge</h1>
+<p>Zalogowano: {{ user.username }}</p>
+<p>Rola: {{ user.role }}</p>
+{% if user.role == "admin" %}<p><a href="/admin">Strefa administratora Edge</a></p>{% endif %}
+<form method="post" action="/logout">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button type="submit">Wyloguj</button>
+</form>
+</main></body></html>

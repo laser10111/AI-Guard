@@ -7,7 +7,7 @@
 - Tryb realizacji: indywidualny
 - Odpowiedzialność za wszystkie etapy: autor projektu
 
-Aktualizacja 11.12: proba M2 do 13.12.2026. Daty M3/M4 wymagaja potwierdzenia. Ponizsza tabela zachowuje pierwotny plan.
+12.12.2026 — weryfikacja Edge v0.1.0 i retest AG-025. Próbny M2 do 13.12.2026. Daty M3/M4 wymagają potwierdzenia. Poniżej zachowano pierwotny harmonogram.
 
 ## 2. Harmonogram etapów
 
@@ -34,7 +34,7 @@ Aktualizacja 11.12: proba M2 do 13.12.2026. Daty M3/M4 wymagaja potwierdzenia. P
 | M6 | 16.01.2027 | Audyt techniczny i odbiór prototypu |
 | M7 | 31.01.2027 | Finalne repozytorium, dokumentacja i obrona |
 
-Terminy M1 i M2 poprzedzają rozpoczęcie indywidualnej realizacji projektu AI Guard. Zaległe artefakty zostaną przygotowane podczas pierwszego etapu. Indywidualny harmonogram wymaga uzgodnienia z prowadzącym.
+Terminy M1 i M2 poprzedzają rozpoczęcie indywidualnej realizacji projektu AI Guard. Pakiet M2 przygotowano 11.12.2026. Indywidualny harmonogram wymaga uzgodnienia z prowadzącym.
 
 ## 4. Cykl realizacji etapu
 

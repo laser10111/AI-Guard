@@ -8,3 +8,16 @@
 | Isolation Forest | 80,61% | 65,83% | 0,725 | 3,96% |
 
 Obie metody oceniono na tych samych 600 oknach, w tym 120 anomaliach. ML poprawnie rozpoznał 39 z 40 okien typu password_spray. Żadna metoda nie wykryła 40 ataków przypominających normalny ruch. Generator z jednym ziarnem i rozkładami wybranymi przez autora kodu ogranicza możliwość uogólnienia wyników.
+
+## Edge v0.1.0 — 12.12.2026
+
+T-AUTH-01–14, T-LOG-01 w zakresie Edge i T-LOG-03 przeszły kontrole laboratoryjne.
+W przebiegu 48948625889 pytest zaliczył 29 testów całego projektu, w tym 18 testów
+Edge i 11 testów fundamentu. Próby przez HTTPS i Chrome uruchomiono osobno.
+T-LOG-02 z proxy oraz przyszłe testy Cloud pozostają NOT RUN.
+[Dowody](../evidence/stage-02/verification.md) i [ograniczenia](../security/audits/stage-02.md).
+
+W Work na `9a47b60` odtworzono wynik 29 testów i 18 podprzypadków.
+TLS w pamięci potwierdził role i wylogowanie. Połączenie TCP z weryfikacją
+certyfikatu na PC pozostaje BLOCKED (E11), lokalny Chrome NOT RUN.
+[Porównanie z CI](../evidence/stage-02/verification.md).

@@ -13,3 +13,22 @@ Autor uruchamia testy na fikcyjnych danych. Przed integracją zachowuje identyfi
 | T-API-04 | Paczka przekraczająca limit o jeden bajt | Odrzucenie przed zapisem |
 | T-DET-01 | Reguły: sekwencje tuż poniżej i na progu | Alert zgodny z regułą, identyfikatory źródłowych zdarzeń |
 | T-UI-01/02/03 | Panel: konto zwykłe, konto admina, zapis operacji | Odmowa dla zwykłego konta, bezpieczne wyświetlenie danych adminowi i wpis audytowy |
+
+
+## Rozszerzenie testów etapu 2
+| ID | Test | Oczekiwany wynik |
+|---|---|---|
+| T-AUTH-01/02 | test_success_hashes_cookie_and_telemetry, test_generic_error_no_enumeration | Poprawna sesja, Argon2id i skrót tokenu, wspólny komunikat odmowy |
+| T-AUTH-03/04 | test_csrf_origin_and_logout, test_rotation_and_expiry | Odmowa CSRF, revokacja, nowy token i wygaśnięcie |
+| T-AUTH-05 | test_rbac_and_anonymous | 401 bez sesji, 403 user, 200 admin |
+| T-AUTH-06 | test_brute_force_budget_and_forwarded_header | Limit konta niezależnie od przesłanego X-Forwarded-For |
+| T-AUTH-07 | test_injection_and_form_limits | Odrzucenie nieprawidłowych danych i limit rozmiaru |
+| T-AUTH-08 | test_https_host_and_security_headers | Brak HTTP i obcych Host, nagłówki bezpieczeństwa |
+| T-AUTH-09 | Edge HTTPS smoke test CI | Rzeczywisty handshake TLS i odpowiedź formularza z weryfikacją certyfikatu |
+| T-LOG-01 | test_success_hashes_cookie_and_telemetry, test_full_outbox_fails_closed | Minimalne zdarzenie, atomowy zapis, odmowa po zapełnieniu |
+| T-AUTH-10 | Zmiana roli i hasła podczas weryfikacji | Wygaśnięcie sesji i odmowa zapisu na podstawie starego stanu |
+| T-AUTH-11 | Granica okna, równoległe próby, stara baza | Brak przekroczenia limitu, zachowanie wcześniejszych rezerwacji |
+| T-AUTH-12 | Powolny formularz i zajęte miejsca Argon2 | Przerwanie odczytu, 503 i odzyskanie dostępności |
+| T-AUTH-13 | Chrome i klient HTTPS | Logowanie, role i wylogowanie przez TLS w odizolowanym środowisku |
+| T-AUTH-14 | Powtórzony Origin, znaki spoza ASCII, znaczniki HTML | Odmowa lub bezpieczne kodowanie wartości |
+| T-LOG-03 | Wymuszony błąd SQLite i niespójny kod zdarzenia | Wycofanie całej transakcji i odrzucenie uszkodzonej paczki |
