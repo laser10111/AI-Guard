@@ -35,7 +35,11 @@ def main():
             for field, value in (("username", "browser-user"), ("password", password)):
                 post(element(f"input[name={field}]") + "/value", {"text": value})
             post(element("button") + "/click", {})
-            assert "browser-user" in driver.get(session + "/source").json()["value"]
+            page = driver.get(session + "/source").json()["value"]
+            if "browser-user" not in page:
+                reason = next((s for s in ("Forbidden", "Invalid form", "Service unavailable",
+                                           "Nieprawidłowy", "Za dużo prób") if s in page), "unexpected page")
+                raise AssertionError(f"Browser login failed: {reason}")
             post(element("button") + "/click", {})
             assert driver.get(session + "/url").json()["value"] == URL + "/login"
             print("Chrome verified certificate, form login and logout")

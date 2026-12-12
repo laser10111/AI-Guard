@@ -76,3 +76,34 @@ jobs:
           trap 'kill "$driver" "$pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:9515/status > /dev/null
           PYTHONPATH=. python tests/edge_browser.py
+
+  windows-lab:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Windows private lab and loopback TLS
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          $python = (Resolve-Path '.venv/Scripts/python.exe').Path
+          & $python -m pip install --only-binary=:all: -r requirements-dev.txt
+          if ($LASTEXITCODE) { throw 'Installation failed' }
+          ./scripts/prepare-edge.ps1
+          $lab = Join-Path $env:LOCALAPPDATA 'AI-Guard/Edge-v010'
+          $cert = Join-Path $lab 'certs/edge-cert.pem'
+          $server = Start-Process -FilePath $python -ArgumentList "-m edge --lab `"$lab`" serve" -PassThru -WindowStyle Hidden
+          try {
+            curl.exe --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 --fail --silent --show-error --cacert $cert https://127.0.0.1:8443/login
+            if ($LASTEXITCODE) { throw 'HTTPS startup failed' }
+            $env:PYTHONPATH = '.'
+            & $python tests/edge_https.py $lab
+            if ($LASTEXITCODE) { throw 'Role checks failed' }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id }
+          }

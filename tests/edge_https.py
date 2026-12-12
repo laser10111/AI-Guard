@@ -2,6 +2,7 @@
 import re
 import secrets
 import ssl
+import sys
 from pathlib import Path
 
 import httpx
@@ -17,8 +18,9 @@ def csrf(page):
 
 
 def main():
-    context = ssl.create_default_context(cafile="certs/edge-cert.pem")
-    store = Store(Path("runtime/edge/edge.sqlite3"))
+    lab = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+    context = ssl.create_default_context(cafile=lab / "certs/edge-cert.pem")
+    store = Store(lab / "runtime/edge/edge.sqlite3")
     for role, expected in (("user", 403), ("admin", 200)):
         username = "lab-" + role
         credential = secrets.token_urlsafe(24)

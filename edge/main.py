@@ -105,7 +105,8 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # Preserve Origin on same-origin form posts while suppressing cross-site referrers.
+        response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
