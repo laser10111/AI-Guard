@@ -196,3 +196,48 @@ def test_full_outbox_fails_closed(lab, monkeypatch):
             assert SESSION_COOKIE not in c.cookies
             assert len(store.events()) == 1
     asyncio.run(scenario())
+
+
+def test_origin_ambiguity_and_non_ascii_identity(lab):
+    app, store, credential, _ = lab
+
+    async def scenario():
+        async with client(app) as c:
+            data = {"username": "test-user", "password": credential,
+                    "csrf": token_from(await c.get("/login"))}
+            response = await c.post("/login", data=data,
+                                    headers=[("Origin", ORIGIN), ("Origin", "null")])
+            assert response.status_code == 403
+            assert (await signin(c, "Key", credential)).status_code == 400
+            assert not store.events()
+    asyncio.run(scenario())
+
+
+def test_busy_verifier_releases_capacity(lab, monkeypatch):
+    import threading
+
+    app, store, credential, _ = lab
+    ready = threading.Barrier(3)
+    release = threading.Event()
+    original = store.authenticate
+
+    def held(*args):
+        ready.wait(timeout=10)
+        if not release.wait(timeout=10):
+            raise TimeoutError()
+        return original(*args)
+
+    async def scenario():
+        async with client(app) as first, client(app) as second, client(app) as third:
+            monkeypatch.setattr(store, "authenticate", held)
+            tasks = [asyncio.create_task(signin(c, "test-user", credential))
+                     for c in (first, second)]
+            try:
+                await asyncio.to_thread(ready.wait, 10)
+                assert (await signin(third, "test-user", credential)).status_code == 503
+            finally:
+                release.set()
+            assert [r.status_code for r in await asyncio.gather(*tasks)] == [303, 303]
+            monkeypatch.setattr(store, "authenticate", original)
+            assert (await signin(third, "test-user", credential)).status_code == 303
+    asyncio.run(scenario())

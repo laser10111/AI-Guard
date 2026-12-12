@@ -7,7 +7,7 @@ $cert = Join-Path $certs 'edge-cert.pem'
 $python = '.\.venv\Scripts\python.exe'
 if (!(Test-Path -LiteralPath 'edge\__main__.py')) { throw 'Start in the AI-Guard repository root.' }
 if (Test-Path -LiteralPath $lab) { throw 'Lab already exists. Follow README for an existing lab.' }
-$openssl = (Get-Command openssl.exe -CommandType Application).Source
+$openssl = (Get-Command openssl.exe -CommandType Application | Select-Object -First 1).Source
 & $python -c "import fastapi, uvicorn, argon2, jinja2"
 if ($LASTEXITCODE -ne 0) { throw 'Install requirements first.' }
 New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null

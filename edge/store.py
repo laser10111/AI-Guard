@@ -32,6 +32,8 @@ def digest(value):
 
 
 def normalize_username(value):
+    if not value.isascii():
+        raise ValueError("Invalid username")
     value = value.lower()
     if not USERNAME.fullmatch(value):
         raise ValueError("Invalid username")
