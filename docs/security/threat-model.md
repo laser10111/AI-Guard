@@ -12,3 +12,22 @@ Analizujemy projekt pokazany w [przepływach danych](../architecture/data-flow.m
 | Podniesienie uprawnień | Konto Edge uzyskuje dostęp do panelu Cloud w F10 | Osobne konta i sprawdzanie roli przy każdym odczycie | T-UI-01/02 |
 
 Scenariusz do demonstracji po integracji: seria syntetycznych nieudanych logowań trafia z Edge do Cloud. Administrator sprawdza powiązane wpisy proxy po request_id i potwierdza jeden alert. Ponowienie paczki nie zwiększa liczby prób. Dowodem będzie liczba zdarzeń i alertów przed ponowieniem oraz po nim.
+
+
+## Etap 2 — rozszerzenie modelu Edge
+| Kategoria | Zagrożenie | Kontrola kodu / dalsza weryfikacja |
+|---|---|---|
+| S | Zgadywanie haseł lub kradzież sesji | Argon2id, limity, losowy token, TLS, HttpOnly |
+| T | SQLi, CSRF, nieprawidłowy formularz | Parametry SQL, Origin, token CSRF, limit i walidacja |
+| R | Brak dowodu wyniku logowania | Minimalny trwały outbox, UUID i UTC; audyt integralności przy eksporcie |
+| I | Dane kont i sesji w repozytorium, enumeracja | Hash, wspólny komunikat, lokalne pliki i higiena Git |
+| D | Koszt Argon2, wielkie formularze, pełna kolejka | Ograniczenie równoległości i prób, limit 4096 B, 503 |
+| E | Użytkownik Edge wchodzi do admin | Sprawdzenie roli na serwerze i sesji; konto Cloud pozostaje odrębne |
+Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozostaje planowana.
+
+| STRIDE | Przypadek | Kontrola w Edge |
+|---|---|---|
+| S/E | Sesja uzyskuje prawa po zmianie roli | Unieważnienie sesji i ponowna kontrola przed zapisem |
+| T/R | Niespójny wynik albo częściowy zapis | Zamknięty kod wyniku i transakcja sesji ze zdarzeniem |
+| I | Odczyt klucza TLS przez inne konto systemowe | Prywatny katalog i weryfikacja uprawnień |
+| D | Powolny formularz i wyczerpanie miejsc weryfikacji | Limit czasu, dwa miejsca, zwolnienie w finally |

@@ -2,7 +2,7 @@ name: Foundation checks
 
 on:
   push:
-    branches: [stage-01-foundation, develop, 'agent/**']
+    branches: [stage-01-foundation, stage-02-auth, develop, 'agent/**']
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
@@ -35,14 +35,75 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
       - name: Lint
-        run: python -m ruff check poc tests scripts
+        run: python -m ruff check edge poc tests scripts
       - name: Functional and regression tests
         run: python -m pytest -q
       - name: Repository hygiene
         run: python scripts/check_foundation.py
       - name: Static security analysis
-        run: python -m bandit -r poc scripts -ll
+        run: python -m bandit -r edge poc scripts -ll
       - name: Audit dependencies
         run: python -m pip_audit --strict --progress-spinner off
       - name: Reproduce ML experiment
         run: python -m poc.isolation_forest
+      - name: Edge HTTPS smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p certs
+          chmod 700 certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout certs/edge-key.pem -out certs/edge-cert.pem -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost'
+          chmod 600 certs/edge-key.pem
+          python -m edge serve > /tmp/ai-guard-edge.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 --fail --silent --show-error --cacert certs/edge-cert.pem https://127.0.0.1:8443/login | grep 'AI Guard Edge'
+          PYTHONPATH=. python tests/edge_https.py
+          if ! command -v certutil >/dev/null; then
+            (cd "$RUNNER_TEMP" && apt-get download libnss3-tools && dpkg-deb -x libnss3-tools*.deb nss)
+            export PATH="$RUNNER_TEMP/nss/usr/bin:$PATH"
+          fi
+          for db in "$HOME/.local/share/pki/nssdb" "$HOME/.pki/nssdb"; do
+            mkdir -p "$db"
+            if [ ! -f "$db/cert9.db" ]; then
+              certutil -N -d "sql:$db" --empty-password
+            fi
+            certutil -A -d "sql:$db" -t 'P,,' -n edge-ci -i certs/edge-cert.pem
+          done
+          chromedriver --port=9515 > "$RUNNER_TEMP/driver.log" 2>&1 &
+          driver=$!
+          trap 'kill "$driver" "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:9515/status > /dev/null
+          PYTHONPATH=. python tests/edge_browser.py
+
+  windows-lab:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Windows private lab and loopback TLS
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          $python = (Resolve-Path '.venv/Scripts/python.exe').Path
+          & $python -m pip install --only-binary=:all: -r requirements-dev.txt
+          if ($LASTEXITCODE) { throw 'Installation failed' }
+          ./scripts/prepare-edge.ps1
+          $lab = Join-Path $env:LOCALAPPDATA 'AI-Guard/Edge-v010'
+          $cert = Join-Path $lab 'certs/edge-cert.pem'
+          $server = Start-Process -FilePath $python -ArgumentList "-m edge --lab `"$lab`" serve" -PassThru -WindowStyle Hidden
+          try {
+            curl.exe --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 --fail --silent --show-error --output NUL --cacert $cert https://127.0.0.1:8443/login
+            if ($LASTEXITCODE) { throw 'HTTPS startup failed' }
+            $env:PYTHONPATH = '.'
+            & $python tests/edge_https.py $lab
+            if ($LASTEXITCODE) { throw 'Role checks failed' }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id }
+          }

@@ -36,3 +36,16 @@ Sekrety testowe tworzone lokalnie, nigdy w obrazie lub historii Git.
 
 Uruchomienie usług wymaga sprawdzenia tych właściwości i obecności silnika kontenerów.
 Podczas M2 Docker nie został wykryty; nie przeprowadzono skanów sieci ani aktywnych ataków.
+
+
+## Przyrost etapu 2
+TB01 i TB04: bezpośredni TLS na loopback, weryfikacja Host/Origin, sesja opaque,
+lokalny plik SQLite. Nie ufamy X-Forwarded-For; TB02 pozostaje do wdrożenia
+z proxy. CI używa tymczasowych baz w testach ASGI i jednorazowego certyfikatu
+w teście TLS. Izolacja kontenerowa i ACL na komputerze autora nie są potwierdzone.
+
+## Testy na Windows i Linux
+
+Opcja `--lab` kieruje bazę i certyfikaty do wybranego katalogu. Skrypt PowerShell
+sprawdza listę uprawnień przed wygenerowaniem klucza. Zaufanie do certyfikatu testu Chrome
+jest ograniczone do jednorazowego środowiska CI. Transport między strefami pozostaje w planie.
