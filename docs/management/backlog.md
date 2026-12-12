@@ -50,16 +50,16 @@ Gałąź: `stage-02-auth`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-016 | Implementacja aplikacji FastAPI | P0 | TODO |
-| AG-017 | Baza użytkowników SQLite | P0 | TODO |
-| AG-018 | Formularz logowania | P0 | TODO |
-| AG-019 | Hashowanie haseł Argon2id | P0 | TODO |
-| AG-020 | Zarządzanie sesjami | P0 | TODO |
-| AG-021 | Kontrola uprawnień RBAC | P0 | TODO |
-| AG-022 | Rejestrowanie zdarzeń logowania | P0 | TODO |
-| AG-023 | Ochrona przed brute force | P0 | TODO |
-| AG-024 | Testy funkcjonalne | P0 | TODO |
-| AG-025 | Audyt, poprawki i retest | P0 | TODO |
+| AG-016 | Implementacja aplikacji FastAPI | P0 | AUDIT |
+| AG-017 | Baza użytkowników SQLite | P0 | AUDIT |
+| AG-018 | Formularz logowania | P0 | AUDIT |
+| AG-019 | Hashowanie haseł Argon2id | P0 | AUDIT |
+| AG-020 | Zarządzanie sesjami | P0 | AUDIT |
+| AG-021 | Kontrola uprawnień RBAC | P0 | AUDIT |
+| AG-022 | Rejestrowanie zdarzeń logowania | P0 | AUDIT |
+| AG-023 | Ochrona przed brute force | P0 | AUDIT |
+| AG-024 | Testy funkcjonalne | P0 | IN PROGRESS |
+| AG-025 | Audyt, poprawki i retest | P0 | AUDIT |
 
 ## 4. Etap 3 – Centralny serwer Cloud
 

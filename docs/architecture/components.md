@@ -26,3 +26,10 @@ Python jest wspólny dla API, analityki i testów; SQLite upraszcza uruchomienie
 komputerze. Isolation Forest jest niewielkim modelem działającym na CPU. Kontenery
 umożliwią oddzielenie stref bez płatnej chmury. Wersje przyszłych zależności zostaną
 sprawdzone przy implementacji, nie są deklarowane jako zainstalowane.
+
+
+## Aktualizacja etapu 2
+C02 i C03: kod aplikacji, kont, sesji, ról, limitów i outbox znajduje się w edge/.
+Bezpośredni Uvicorn TLS na 127.0.0.1:8443 zastępuje planowane proxy C01 wyłącznie
+w tym etapie. C01, C04–C08 i C10 pozostają planowane; C09 pozostaje offline PoC.
+Wyniki wykonania i audytu są raportowane osobno.

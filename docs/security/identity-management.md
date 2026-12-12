@@ -1,0 +1,22 @@
+# Zarządzanie tożsamością — etap 2
+
+AG-017, AG-019–021. Konto tworzy wyłącznie lokalny operator poleceniem
+python -m edge create-user. Nie ma publicznej rejestracji, domyślnych kont ani
+hasła w repozytorium. Login ma 3–32 znaki ASCII, jest normalizowany do małych liter;
+hasło 12–128 znaków (maks. 512 bajtów) przy tworzeniu. Role user i admin są
+ograniczone przez bazę. Konto admin Edge nie jest kontem przyszłego Cloud.
+
+Argon2id: 64 MiB, 3 iteracje, równoległość 1, losowa sól 16 B, skrót 32 B.
+Brak konta również powoduje weryfikację Argon2id na skrócie zastępczym. Komunikat
+o błędnych poświadczeniach jest wspólny; nie deklarujemy pełnej stałoczasowości.
+
+Sesja to 256-bitowy losowy token opaque, nie JWT. W SQLite przechowywany jest
+tylko SHA-256 tokenu, identyfikator konta i czas wygaśnięcia (30 min, bez odnawiania).
+Nowe logowanie rotuje sesję i unieważnia poprzedni token z ciasteczka. Wylogowanie
+POST usuwa sesję z bazy. Ciasteczko __Host-edge-session ma Secure, HttpOnly,
+SameSite=Strict, Path=/, bez Domain. Uprawnienie admin jest sprawdzane po stronie
+serwera przy każdym odczycie /admin, nie na podstawie danych z formularza.
+
+Ograniczenia: jedno urządzenie lab, brak MFA, resetowania haseł, samodzielnego
+zarządzania kontami i federacji. Uprawnienia do pliku bazy na Windows zależą
+od ACL katalogu użytkownika; nie deklarujemy produkcyjnego IAM.

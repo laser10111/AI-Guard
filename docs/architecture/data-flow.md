@@ -59,3 +59,10 @@ do zweryfikowania testami, nie obecne gwarancje działania.
 Metryki logowania powstają wyłącznie z `edge_auth`. HTTP 401 z proxy nie jest drugim
 nieudanym logowaniem tej samej próby. Proxy służy analizie ruchu i korelacji po request_id.
 PoC od razu generuje zagregowane okna; jeszcze nie wykonuje agregacji surowych zdarzeń.
+
+
+## Przyrost etapu 2
+F01–F03: implementacja Edge, lokalna terminacja TLS, hashe i sesje w SQLite,
+minimalny outbox zgodny z planowanym kontraktem. F04–F10 i deduplikacja odbiorcy
+są planowane. Odrzucone żądania przed weryfikacją poświadczeń nie wchodzą do
+kolejki; szczegóły w dokumentacji logging.md.

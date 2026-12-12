@@ -1,3 +1,9 @@
+# Stan na 12.12.2026 — etap 2 Edge
+
+M2: fundament pozostaje na main/develop; próbny odbiór 13.12.2026. Gałąź stage-02-auth od develop zawiera implementację Edge, testy, dokumentację i CI. Security Gate etapu 2: oczekuje na rzeczywiste wyniki kontroli; nie scalaj przed ich potwierdzeniem. Kolejny krok: weryfikacja CI, poprawki, retest, raport i dopiero integracja do develop. Cloud i Nginx pozostają planowane.
+
+## Poprzedni stan
+
 # Stan na 11.12.2026 po przygotowaniu M2
 
 Pakiet na 13 grudnia: [lista odbiorowa](docs/management/m2-checklist.md). Architektura, STRIDE, rejestr ryzyka i PoC sa gotowe do proby. Testy i wyniki: [raport](docs/security/audits/stage-01.md). Utworzono develop od main. Kolejny krok po integracji: przeglad autora i proba M2. Daty M3/M4 do uzgodnienia.

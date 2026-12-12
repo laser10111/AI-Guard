@@ -59,3 +59,9 @@ sieciowym: pliki baz nie mają opublikowanych portów.
 PoC sprawdza generowanie danych, działanie Isolation Forest i obliczanie metryk.
 Nie dowodzi integracji sieciowej, jakości na prawdziwych logach ani bezpieczeństwa logowania.
 Wymagania M2 i dowody zestawiono w [liście odbiorowej](../management/m2-checklist.md).
+
+
+## Przyrost etapu 2
+W edge/ znajduje się lokalna aplikacja HTTPS, SQLite kont/sesji i outbox.
+Diagram powyżej nadal opisuje cel, nie uruchomiony Cloud. Na tym etapie TLS
+terminuje Uvicorn bez proxy; brak eksportera i integracji sieciowej.
