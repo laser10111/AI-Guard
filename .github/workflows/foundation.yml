@@ -99,7 +99,7 @@ jobs:
           $cert = Join-Path $lab 'certs/edge-cert.pem'
           $server = Start-Process -FilePath $python -ArgumentList "-m edge --lab `"$lab`" serve" -PassThru -WindowStyle Hidden
           try {
-            curl.exe --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 --fail --silent --show-error --cacert $cert https://127.0.0.1:8443/login
+            curl.exe --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 --fail --silent --show-error --output NUL --cacert $cert https://127.0.0.1:8443/login
             if ($LASTEXITCODE) { throw 'HTTPS startup failed' }
             $env:PYTHONPATH = '.'
             & $python tests/edge_https.py $lab

@@ -23,4 +23,11 @@ Scenariusz do demonstracji po integracji: seria syntetycznych nieudanych logowa�
 | I | Dane kont i sesji w repozytorium, enumeracja | Hash, wspólny komunikat, lokalne pliki i higiena Git |
 | D | Koszt Argon2, wielkie formularze, pełna kolejka | Ograniczenie równoległości i prób, limit 4096 B, 503 |
 | E | Użytkownik Edge wchodzi do admin | Sprawdzenie roli na serwerze i sesji; konto Cloud pozostaje odrębne |
-Kontrole implementacyjne wymagają wyników CI. Ochrona proxy i Cloud pozostaje planowana.
+Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozostaje planowana.
+
+| STRIDE | Przypadek | Kontrola w Edge |
+|---|---|---|
+| S/E | Sesja uzyskuje prawa po zmianie roli | Unieważnienie sesji i ponowna kontrola przed zapisem |
+| T/R | Niespójny wynik albo częściowy zapis | Zamknięty kod wyniku i transakcja sesji ze zdarzeniem |
+| I | Odczyt klucza TLS przez inne konto systemowe | Prywatny katalog i weryfikacja uprawnień |
+| D | Powolny formularz i wyczerpanie miejsc weryfikacji | Limit czasu, dwa miejsca, zwolnienie w finally |

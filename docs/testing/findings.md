@@ -1,0 +1,15 @@
+# Usterki i korekty Edge — 12.12.2026
+
+Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest większy w usłudze wielodostępnej.
+
+| ID i ryzyko | Obserwacja oraz wpływ | Korekta i retest |
+|---|---|---|
+| E01 średnie | Zmiana roli nadawała uprawnienia starej sesji. Zmiana hasła w czasie sprawdzania pozwalała zatwierdzić nieaktualny wynik. | Wyzwalacz usuwa sesje, a transakcja sprawdza aktualny skrót i rolę. T-AUTH-10 PASS. |
+| E02 średnie | Stałe przedziały dopuszczały skok liczby prób na granicy okresów. | Ruchome okno i atomowa rezerwacja, test starej bazy i konkurencji. T-AUTH-11 PASS. |
+| E03 średnie | Ograniczenie bajtów nie ograniczało czasu czytania formularza. | Termin pięciu sekund oraz test zwolnienia miejsc weryfikacji. T-AUTH-12 PASS. |
+| E04 średnie | Odczyt kolejki bez walidacji mógł przekazać niespójny wynik konsumentowi. | Kontrola formatu i zgodności pól, test wycofania zapisu. T-LOG-03 PASS. |
+| E05 funkcjonalne | Test Chrome nie zakończył logowania przy no-referrer, mimo sukcesu klienta HTTP. | same-origin przy zachowaniu wymagania Origin, pełny retest Chrome PASS. |
+| E06 średnie | Wspólny katalog Windows dziedziczył zbyt szeroki odczyt klucza. | Usunięto testową parę z tej sesji. Opcja --lab i kontrola ACL. Windows CI PASS, konfiguracja docelowego PC BLOCKED. |
+| E07 niskie | Kilka instalacji OpenSSL powodowało błąd PowerShell. | Wybór pierwszego programu z PATH. Windows CI PASS. |
+| E08 niskie | Niejednoznaczny Origin i normalizacja znaków spoza ASCII były dopuszczane przed walidacją. | Wymagany jeden Origin, sprawdzenie ASCII przed zmianą wielkości liter. T-AUTH-14 PASS. |
+| E09 niskie | Próba Windows wypisywała HTML formularza z jednorazowego środowiska CI, w tym losową wartość CSRF bez ciasteczka. | Wyjście curl przekierowano do NUL. Kontrola logów przy ponowieniu. |

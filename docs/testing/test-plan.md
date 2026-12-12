@@ -26,3 +26,9 @@ Autor uruchamia testy na fikcyjnych danych. Przed integracją zachowuje identyfi
 | T-AUTH-08 | test_https_host_and_security_headers | Brak HTTP i obcych Host, nagłówki bezpieczeństwa |
 | T-AUTH-09 | Edge HTTPS smoke test CI | Rzeczywisty handshake TLS i odpowiedź formularza z weryfikacją certyfikatu |
 | T-LOG-01 | test_success_hashes_cookie_and_telemetry, test_full_outbox_fails_closed | Minimalne zdarzenie, atomowy zapis, odmowa po zapełnieniu |
+| T-AUTH-10 | Zmiana roli i hasła podczas weryfikacji | Wygaśnięcie sesji i odmowa zapisu na podstawie starego stanu |
+| T-AUTH-11 | Granica okna, równoległe próby, stara baza | Brak przekroczenia limitu, zachowanie wcześniejszych rezerwacji |
+| T-AUTH-12 | Powolny formularz i zajęte miejsca Argon2 | Przerwanie odczytu, 503 i odzyskanie dostępności |
+| T-AUTH-13 | Chrome i klient HTTPS | Logowanie, role i wylogowanie przez TLS w odizolowanym środowisku |
+| T-AUTH-14 | Powtórzony Origin, znaki spoza ASCII, znaczniki HTML | Odmowa lub bezpieczne kodowanie wartości |
+| T-LOG-03 | Wymuszony błąd SQLite i niespójny kod zdarzenia | Wycofanie całej transakcji i odrzucenie uszkodzonej paczki |

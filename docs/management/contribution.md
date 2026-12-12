@@ -3,3 +3,7 @@
 Autor określił problem monitorowania logowań, zakres indywidualnego projektu, termin próby i zasady akceptacji. W tej sesji asystent przygotował dokumentację architektury, model zagrożeń, kod PoC, testy i zapis wyników. Autor odpowiada za przegląd materiałów, wyjaśnienie decyzji oraz prezentację prowadzącemu.
 
 Etap 2: agent AI przygotował implementację, testy i dokumentację na stage-02-auth; autor przegląda, uruchamia demonstrację i zatwierdza decyzje. Nie przypisujemy autorowi testów, których sam nie wykonał.
+
+12.12.2026 — autor zlecił weryfikację implementacji i określił kryteria odbioru.
+Asystent wykonał przegląd kodu, przygotował poprawki, testy, raport i instrukcję demonstracji.
+Wyniki wykonania CI są powiązane z konkretnymi wersjami kodu.

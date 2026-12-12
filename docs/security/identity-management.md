@@ -20,3 +20,9 @@ serwera przy każdym odczycie /admin, nie na podstawie danych z formularza.
 Ograniczenia: jedno urządzenie lab, brak MFA, resetowania haseł, samodzielnego
 zarządzania kontami i federacji. Uprawnienia do pliku bazy na Windows zależą
 od ACL katalogu użytkownika; nie deklarujemy produkcyjnego IAM.
+
+Po zmianie roli lub skrótu hasła wyzwalacz SQLite usuwa sesje konta. Zmiana
+w czasie weryfikacji hasła powoduje odmowę utworzenia sesji, jeśli stan konta
+różni się przy zatwierdzeniu. Każde urządzenie ma własną sesję. Wylogowanie usuwa
+tylko bieżącą. Konta tworzy operator w terminalu, a zmiany roli w testach symulujemy
+w tymczasowej bazie.

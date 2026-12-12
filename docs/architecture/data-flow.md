@@ -1,12 +1,12 @@
 # Przepływy danych i kontrakt zdarzeń
 
-AG-008. **Projekt**, jeszcze bez API, bazy i połączeń sieciowych.
+F01–F03 działają lokalnie. Od F04 diagram przedstawia plan integracji.
 
 ```mermaid
 flowchart TD
   USER["Użytkownik"] -->|"F01: dane logowania przez TLS"| AUTH["Edge: weryfikacja"]
   AUTH -->|"F02: konta i sesje"| ACC["Baza Edge"]
-  AUTH -->|"F03: zdarzenie bez hasła"| OUT["Kolejka eksportera"]
+  AUTH -->|"F03: zdarzenie bez hasła"| OUT["Kolejka Edge"]
   PROXY["Proxy Edge"] -->|"F04: minimalny log HTTP"| OUT
   OUT -->|"F05: HTTPS i token źródła"| COL["Kolektor Cloud"]
   COL -->|"F06: zwalidowany zapis"| EVENTS["Baza zdarzeń"]
@@ -66,3 +66,12 @@ F01–F03: implementacja Edge, lokalna terminacja TLS, hashe i sesje w SQLite,
 minimalny outbox zgodny z planowanym kontraktem. F04–F10 i deduplikacja odbiorcy
 są planowane. Odrzucone żądania przed weryfikacją poświadczeń nie wchodzą do
 kolejki; szczegóły w dokumentacji logging.md.
+
+## Przepływ w wersji 0.1.0
+
+Przeglądarka pobiera formularz i token CSRF. Po POST aplikacja sprawdza pochodzenie,
+rozmiar, unikalność pól i token. SQLite rezerwuje próbę w ruchomym oknie 300 s.
+Po sprawdzeniu Argon2id osobna transakcja potwierdza aktualność konta, zapisuje wynik
+i przy sukcesie zastępuje poprzednią sesję. Błąd zapisu sesji wycofuje również zdarzenie.
+Store.events sprawdza spójność kodu, UUID, UTC i rozmiar danych F05 przed wydaniem
+paczki. Odbiorca będzie odpowiedzialny za autoryzację źródła i kontrolę świeżości.

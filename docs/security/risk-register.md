@@ -16,8 +16,11 @@ Ocena wstępna to iloczyn prawdopodobieństwa i wpływu w skali 1–3. Wyniki 1�
 ## Ryzyka pozostałe etapu 2
 | Ryzyko | P × W | Ograniczenie | Stan |
 |---|---|---|---|
-| Lokalny użytkownik systemu ma dostęp do bazy | 2 × 3 | Dedykowany katalog, uprawnienia pliku, ACL Windows do sprawdzenia | Ograniczenie lab |
-| Stałe okno limitu / blokowanie konta przez inne osoby | 2 × 2 | Limity globalne i peer; dalsza ewaluacja z proxy | Otwarte |
+| Lokalny użytkownik systemu ma dostęp do bazy | 2 × 3 | Prywatny --lab i kontrola ACL przed generowaniem klucza | Wymagany prywatny katalog na PC |
+| Czasowe blokowanie konta przez inne osoby | 2 × 2 | Ruchome limity konta, adresu i całej aplikacji | Otwarte |
 | Zapełnienie kolejki bez eksportera | 2 × 2 | Odmowa 503 bez cichej utraty, ACK i retencja w etapie 3 | Otwarte |
 | Niewidoczne próby odrzucone przed weryfikacją | 2 × 2 | Udokumentowany zakres telemetrii, liczniki i proxy w etapie 3 | Otwarte |
 | Certyfikat samopodpisany | 2 × 2 | Jawna weryfikacja konkretnego certyfikatu, loopback | Lab |
+| Przejęcie aktywnego ciasteczka | 1 × 3 | TLS, 30 min, unieważnienie po zmianie roli i hasła | Pozostaje ryzyko na przejętym urządzeniu |
+| Poprawna składniowo podmiana wpisu SQLite | 1 × 3 | Kontrola dostępu do pliku, walidacja F05 | Brak podpisu zdarzeń |
+| Powolne połączenie przed dotarciem do formularza | 1 × 2 | Loopback, limit połączeń Uvicorn | Brak testu długotrwałego obciążenia |

@@ -1,62 +1,108 @@
-# AI-Guard
-Secure hybrid authentication monitoring and anomaly detection system using Machine Learning.
+# AI Guard — Edge v0.1.0
 
-## Etap 2 — lokalny Edge (laboratorium)
+Aplikacja laboratoryjna uruchamia logowanie FastAPI przez HTTPS pod adresem
+[127.0.0.1:8443/login](https://127.0.0.1:8443/login). Konta, sesje i kolejka zdarzeń
+pozostają w lokalnej bazie SQLite. Do demonstracji używaj tylko fikcyjnych danych.
 
-System działa wyłącznie na adresie 127.0.0.1:8443 przez HTTPS. Nie wystawia portów
-publicznych, nie używa prawdziwych danych i nie wysyła jeszcze zdarzeń do Cloud.
-Baza SQLite, certyfikat i klucz są ignorowane przez Git. Windows: przechowuj katalog
-roboczy w miejscu, do którego dostęp ma tylko użytkownik; .venv nie jest sandboxem.
+## Pierwsze uruchomienie na Windows
 
-### Uruchomienie na Windows (PowerShell w katalogu głównym repozytorium)
+Wymagania obejmują Python 3.13, OpenSSL z obsługą `-addext`, Git oraz dostęp do PyPI.
+Otwórz PowerShell w dedykowanej kopii repozytorium na gałęzi `stage-02-auth`
+lub po integracji na `develop`. Zwykła sesja użytkownika wystarcza.
+W Work dotychczasową kopią jest `F:\workspace\AI-Guard-M2`. Poniższe polecenia
+wykonuj kolejno w tym samym oknie. Zatrzymaj się przy błędzie.
 
-Po pobraniu gałęzi stage-02-auth:
-```
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-New-Item -ItemType Directory -Force certs
-```
+1. Przejdź do katalogu i sprawdź nazwę gałęzi oraz pliki lokalne. Zmiany własne zachowaj.
 
-Potrzebny jest OpenSSL (np. dostarczany z Git for Windows). Jeśli jest dostępny
-jako polecenie openssl, wygeneruj lokalny certyfikat demonstracyjny:
-```
-openssl req -x509 -newkey rsa:2048 -nodes -days 7 -keyout certs/edge-key.pem -out certs/edge-cert.pem -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost'
+```powershell
+Set-Location -LiteralPath 'F:\workspace\AI-Guard-M2'
+git status --short --branch
+Get-Command openssl.exe
 ```
 
-Jeśli PowerShell nie rozpoznaje openssl, sprawdź instalację Git for Windows;
-typowa ścieżka to C:\Program Files\Git\usr\bin\openssl.exe. Nie wyłączaj weryfikacji
-TLS. Certyfikat jest samopodpisany: klient musi jawnie zaufać temu konkretnemu
-certyfikatowi (np. curl.exe --cacert certs/edge-cert.pem https://127.0.0.1:8443/login).
-Nie instaluj go jako globalnego zaufanego CA. W przeglądarce używaj dedykowanego
-profilu laboratoryjnego z zaufaniem do tego certyfikatu lub kontrolowanego wyjątku
-wyłącznie dla tej lokalnej usługi po zweryfikowaniu odcisku.
+2. Środowisko .venv oddziela biblioteki projektu. Jeśli już istnieje, użyj go po sprawdzeniu wersji.
+W nowej kopii utwórz je poleceniem `py -3.13 -m venv .venv`. W dotychczasowej kopii Work jest już przygotowane.
 
-Utwórz dwa fikcyjne konta; polecenia poproszą o hasła bez wyświetlania:
-```
-.\.venv\Scripts\python.exe -m edge create-user test-user --role user
-.\.venv\Scripts\python.exe -m edge create-user test-admin --role admin
-.\.venv\Scripts\python.exe -m edge serve
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Otwórz https://127.0.0.1:8443/login. Konto admin może wejść na /admin,
-konto user dostaje 403. Ctrl+C zatrzymuje usługę. Nie używaj prawdziwych haseł.
-Nie usuwaj istniejących baz lub certyfikatów bez sprawdzenia zawartości.
+Oczekuj Pythona 3.13 i komunikatu `No broken requirements found` po udanej instalacji.
+Przy braku połączenia z PyPI potrzebujesz sieci lub zatwierdzonego zestawu pakietów offline.
 
-### Testy
+3. Ustaw lokalizację prywatnego katalogu. Tylko przy pierwszym uruchomieniu wykonaj skrypt
+przygotowujący uprawnienia, certyfikat na siedem dni i klucz. Skrypt zatrzyma się, jeśli katalog
+już istnieje. Oczekuj wyniku OK i odcisku SHA-256. Zachowaj go do porównania w przeglądarce.
 
-W oddzielnej kopii repozytorium, z własnym .venv:
+```powershell
+$lab = Join-Path $env:LOCALAPPDATA 'AI-Guard\Edge-v010'
+.\scripts\prepare-edge.ps1
 ```
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+4. Utwórz dwa konta. Dla każdego wpisz dwukrotnie inne, fikcyjne hasło o długości 12–128 znaków.
+Terminal ukrywa wpisywane znaki. Wynik każdej operacji to `Synthetic account created.`
+
+```powershell
+.\.venv\Scripts\python.exe -m edge --lab $lab create-user test-user --role user
+.\.venv\Scripts\python.exe -m edge --lab $lab create-user test-admin --role admin
+```
+
+5. Uruchom serwer. Terminal pozostaje zajęty do naciśnięcia Ctrl+C. Przy kolejnych demonstracjach
+wystarczy przejść do katalogu repozytorium, ustawić zmienną $lab i wykonać poniższe polecenie.
+
+```powershell
+.\.venv\Scripts\python.exe -m edge --lab $lab serve
+```
+
+## Demonstracja
+
+W osobnym profilu laboratoryjnym otwórz [formularz](https://127.0.0.1:8443/login).
+Przy lokalnym certyfikacie samopodpisanym sprawdź odcisk SHA-256 przed dopuszczeniem
+wyjątku wyłącznie dla tej usługi. Jeśli przeglądarka odmawia, przerwij próbę.
+Nie wprowadzaj globalnego zaufania. Odcisk sprawdzisz też w drugim PowerShellu po ustawieniu $lab.
+
+```powershell
+openssl x509 -in "$lab\certs\edge-cert.pem" -noout -dates -fingerprint -sha256
+curl.exe --cacert "$lab\certs\edge-cert.pem" https://127.0.0.1:8443/login
+```
+
+Po weryfikacji TLS curl wyświetli HTML formularza. Przy wygaśnięciu certyfikatu zachowaj
+starą bazę i przygotuj osobne laboratorium z nową nazwą katalogu po przeglądzie danych.
+
+| Krok | Co pokażesz |
+|---|---|
+| Wejdź na [/admin](https://127.0.0.1:8443/admin) przed logowaniem | 401, wymagana sesja |
+| Wpisz błędne hasło | Wspólny komunikat o niepoprawnych danych |
+| Zaloguj test-user i otwórz /admin | 403, konto bez uprawnienia |
+| Wróć na / i kliknij Wyloguj | Formularz, ponownie 401 na /admin |
+| Zaloguj test-admin i wybierz odnośnik administracyjny | 200 i komunikat administratora Edge |
+
+Po pięciu próbach na jednym koncie w ciągu 300 sekund odczekaj do wygaśnięcia limitu.
+Uwzględnia on także sukcesy. Wersja z wcześniejszą bazą zachowuje poprzednie liczniki
+przez okres przejściowy. Katalog --lab musi być ten sam dla tworzenia kont i serwera.
+Bez tej opcji obowiązują pierwotne ścieżki względem bieżącego katalogu.
+
+## Powtórzenie kontroli
+
+W tym samym PowerShellu z katalogu repozytorium zainstaluj narzędzia testowe i wykonaj kontrole.
+Oczekuj zaliczonych testów i kodu wyjścia 0. Wynik skanowania zależy od aktualnej bazy podatności.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/check_foundation.py
 .\.venv\Scripts\python.exe -m ruff check edge poc tests scripts
 .\.venv\Scripts\python.exe -m bandit -r edge poc scripts -ll
 .\.venv\Scripts\python.exe -m pip_audit --strict
 ```
 
-Testy HTTP używają transportu ASGI bez sieci, tymczasowych baz i fikcyjnych kont.
-Osobna kontrola CI uruchamia rzeczywisty lokalny serwer TLS.
-PoC ML: python -m poc.isolation_forest.
+Testy HTTPS i Chrome uruchamia workflow w jednorazowym środowisku z pustą bazą.
+Skrypty testowe tworzą konta i wymagają osobnego laboratorium.
+Eksperyment M2 uruchamia `.\.venv\Scripts\python.exe -m poc.isolation_forest`.
+Zwraca JSON z porównaniem reguł i ML.
 
-Dokumentacja: [tożsamość](docs/security/identity-management.md),
-[mechanizmy bezpieczeństwa](docs/security/security-controls.md),
-[telemetria](docs/security/logging.md). Cloud, proxy Nginx i integracja są kolejnym etapem.
+[Audyt](docs/security/audits/stage-02.md) · [Mechanizmy](docs/security/security-controls.md) ·
+[Tożsamość](docs/security/identity-management.md) · [Zdarzenia](docs/security/logging.md) ·
+[Pakiet M2](docs/management/m2-checklist.md)

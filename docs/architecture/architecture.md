@@ -1,7 +1,6 @@
 # Architektura AI Guard — M2
 
-Status: **projekt docelowy, niewdrożony**. W etapie 1 działa wyłącznie eksperyment
-offline w `poc/`. Diagram nie stanowi dowodu wdrożenia Edge, Cloud, TLS ani panelu.
+W wersji 0.1.0 działają Edge i eksperyment offline. Diagram obejmuje również docelowe proxy i Cloud. Bieżące połączenie prowadzi bezpośrednio przez TLS do Uvicorn.
 Zadania: AG-007, AG-010. Decyzje: ADR-002, ADR-003 w [dzienniku](../management/decisions.md).
 
 ## Cel i zakres
@@ -52,7 +51,6 @@ sieciowym: pliki baz nie mają opublikowanych portów.
 - Jedna instancja SQLite na usługę wystarczy do demonstracji. Ograniczony zapis równoległy,
   pojedynczy host i brak wysokiej dostępności wykluczają traktowanie prototypu jako produkcji.
 - Bootstrap i Chart.js dopiero w etapie panelu; lokalne pliki zamiast zależności od CDN.
-  Nie instalujemy FastAPI, Nginx ani całego stosu przed rozpoczęciem właściwego etapu.
 
 ## Wykonalność a gotowość systemu
 

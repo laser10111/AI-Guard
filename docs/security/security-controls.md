@@ -13,12 +13,18 @@
 | Pełna kolejka | Brak cichej utraty zdarzeń, odmowa nowego logowania 503 | test_full_outbox_fails_closed |
 
 Limity obejmują prawidłowo sformowane próby logowania (także sukcesy), są
-stałookresowe, mogą dopuścić skok na granicy okna i umożliwić czasowe blokowanie
+ruchome i mogą umożliwić czasowe blokowanie
 konta; to kompromis lab. Nie ufamy nagłówkom forwarded. Przed wprowadzeniem proxy
 w etapie 3 trzeba zaprojektować zaufaną identyfikację peer, limity na proxy oraz
 przeprowadzić audyt konfiguracji. Współbieżność Uvicorn jest ograniczona do 20.
 
-HTTPS jest bezpośrednio terminowany w procesie w etapie 2; brak drugiego hosta,
-DAST aktywnej sieci i Docker Compose na tym etapie. Serwer nie obsługuje zwykłego HTTP.
+HTTPS jest bezpośrednio terminowany w procesie w etapie 2; CI sprawdza formularz w Chrome i role przez HTTPS. Serwer nie obsługuje zwykłego HTTP.
 Nie wyłączaj ochrony hosta ani weryfikacji certyfikatów. Security Gate dotyczy
 zakresu wykonanych testów, nie bezpieczeństwa produkcyjnego.
+
+## Wzmocnienia po audycie AG-025
+
+- Blokada zapisu SQLite obejmuje odczyt liczników i rezerwację próby. Limit obejmuje ostatnie 300 sekund. Przy aktualizacji starsze liczniki liczą się jeszcze do 300 sekund po końcu ich przedziału.
+- Maksymalnie dwa wywołania weryfikacji naraz ograniczają koszt pamięci Argon2 do około 128 MiB plus narzut. Kolejne żądanie dostaje 503. Odczyt formularza ma limit pięciu sekund.
+- Polityka `same-origin` zachowuje Origin formularza wysłanego z własnej strony. Aplikacja sprawdza pojedynczy Origin, token i ciasteczko. Zewnętrzny adres nie otrzymuje odsyłacza.
+- Ciasteczko sesji jest poświadczeniem. Jego przejęcie nadal pozwoli używać sesji do wygaśnięcia lub unieważnienia. TLS chroni transport, HttpOnly ogranicza odczyt przez skrypty, Secure ogranicza wysyłanie do HTTPS, a SameSite ogranicza żądania między witrynami.

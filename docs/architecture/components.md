@@ -1,7 +1,6 @@
 # Wykaz komponentów
 
-AG-010. Stan na M2: wszystkie komponenty aplikacyjne poniżej są **PLANOWANE**.
-Kod `poc/` jest jedynym zaimplementowanym eksperymentem.
+W wersji 0.1.0 wdrożono C02 i C03 w laboratorium, C09 działa jako osobny eksperyment, a C11 obejmuje testy i CI. Tabela opisuje rozmieszczenie docelowe. Obecnie C02 nasłuchuje na 127.0.0.1:8443.
 
 | ID | Komponent / technologia | Odpowiedzialność i dane | Strefa / dostęp | Etap |
 |---|---|---|---|---|
@@ -24,7 +23,7 @@ podstawowe TLS, IAM i izolację; etap 7 je automatyzuje i wzmacnia, a nie odkła
 
 Python jest wspólny dla API, analityki i testów; SQLite upraszcza uruchomienie na jednym
 komputerze. Isolation Forest jest niewielkim modelem działającym na CPU. Kontenery
-umożliwią oddzielenie stref bez płatnej chmury. Wersje przyszłych zależności zostaną
+umożliwią oddzielenie stref bez płatnej chmury. Wersje kolejnych zależności zostaną
 sprawdzone przy implementacji, nie są deklarowane jako zainstalowane.
 
 
