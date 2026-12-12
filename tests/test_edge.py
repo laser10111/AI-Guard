@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 import httpx
 import pytest
 
-from edge.main import CSRF_COOKIE, SESSION_COOKIE, create_app
+from edge.main import SESSION_COOKIE, create_app
 from edge.store import HASHER, digest
 
 ORIGIN = "https://testserver"
