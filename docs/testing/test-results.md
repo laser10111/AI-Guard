@@ -16,3 +16,8 @@ W przebiegu 48948625889 pytest zaliczył 29 testów całego projektu, w tym 18 t
 Edge i 11 testów fundamentu. Próby przez HTTPS i Chrome uruchomiono osobno.
 T-LOG-02 z proxy oraz przyszłe testy Cloud pozostają NOT RUN.
 [Dowody](../evidence/stage-02/verification.md) i [ograniczenia](../security/audits/stage-02.md).
+
+W Work na `9a47b60` odtworzono wynik 29 testów i 18 podprzypadków.
+TLS w pamięci potwierdził role i wylogowanie. Połączenie TCP z weryfikacją
+certyfikatu na PC pozostaje BLOCKED (E11), lokalny Chrome NOT RUN.
+[Porównanie z CI](../evidence/stage-02/verification.md).
