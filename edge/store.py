@@ -1,5 +1,6 @@
 """SQLite identity, session, rate-limit and telemetry storage."""
 import hashlib
+import json
 import re
 import secrets
 import sqlite3
@@ -57,9 +58,15 @@ class Store:
                         REFERENCES users(id) ON DELETE CASCADE,
                     expires_at INTEGER NOT NULL
                 );
-                CREATE TABLE IF NOT EXISTS limits (
-                    bucket INTEGER NOT NULL, scope TEXT NOT NULL, key_hash TEXT NOT NULL,
-                    count INTEGER NOT NULL, PRIMARY KEY (bucket, scope, key_hash)
+                CREATE TRIGGER IF NOT EXISTS revoke_on_identity_change
+                AFTER UPDATE OF password_hash, role ON users
+                WHEN OLD.password_hash != NEW.password_hash OR OLD.role != NEW.role
+                BEGIN
+                    DELETE FROM sessions WHERE user_id = OLD.id;
+                END;
+                CREATE TABLE IF NOT EXISTS attempts (
+                    attempted_at INTEGER NOT NULL, account_hash TEXT NOT NULL,
+                    peer_hash TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS outbox (
                     event_id TEXT PRIMARY KEY, occurred_at TEXT NOT NULL,
@@ -95,32 +102,42 @@ class Store:
                        (user_id, username, HASHER.hash(password), role))
         return user_id
 
-    def reserve_attempt(self, username, peer, now):
-        bucket = now // RATE_SECONDS
-        # The global budget bounds the number of per-account/per-peer entries.
-        keys = (("global", digest("edge"), 60),
-                ("peer", digest(peer), 10),
-                ("account", digest(username), 5))
+    def reserve_attempt(self, username, peer):
+        account = digest(normalize_username(username))
+        address = digest(peer)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("DELETE FROM limits WHERE bucket < ?", (bucket,))
-            for scope, key, limit in keys:
-                row = db.execute(
-                    "SELECT count FROM limits WHERE bucket=? AND scope=? AND key_hash=?",
-                    (bucket, scope, key)).fetchone()
-                if row and row["count"] >= limit:
-                    return False
-            for scope, key, _ in keys:
-                db.execute("""
-                    INSERT INTO limits VALUES (?, ?, ?, 1)
-                    ON CONFLICT(bucket, scope, key_hash) DO UPDATE SET count=count+1
-                """, (bucket, scope, key))
+            now = time.time_ns()
+            # Count legacy buckets conservatively for one period after their end.
+            previous = {}
+            legacy = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='limits'"
+            ).fetchone()
+            if legacy:
+                cutoff = now // (RATE_SECONDS * 1_000_000_000) - 1
+                previous = dict(db.execute("""
+                    SELECT scope, sum(count) FROM limits WHERE bucket >= ? AND
+                    (scope='global' OR (scope='peer' AND key_hash=?)
+                     OR (scope='account' AND key_hash=?)) GROUP BY scope
+                """, (cutoff, address, account)))
+            db.execute("DELETE FROM attempts WHERE attempted_at <= ?",
+                       (now - RATE_SECONDS * 1_000_000_000,))
+            counts = db.execute("""
+                SELECT count(*), count(*) FILTER (WHERE peer_hash=?),
+                       count(*) FILTER (WHERE account_hash=?) FROM attempts
+            """, (address, account)).fetchone()
+            if (counts[0] + previous.get("global", 0) >= 60
+                    or counts[1] + previous.get("peer", 0) >= 10
+                    or counts[2] + previous.get("account", 0) >= 5):
+                return False
+            db.execute("INSERT INTO attempts VALUES (?, ?, ?)", (now, account, address))
         return True
 
     def authenticate(self, username, password, peer, request_id, previous=None):
-        now = int(time.time())
-        if not self.reserve_attempt(username, peer, now):
+        username = normalize_username(username)
+        if not self.reserve_attempt(username, peer):
             return 429, None
+        request_id = str(uuid.UUID(request_id))
         with self.connect() as db:
             user = db.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
         stored_hash = user["password_hash"] if user else self.dummy_hash
@@ -131,9 +148,16 @@ class Store:
         success = bool(user and verified)
         token = secrets.token_urlsafe(32) if success else None
         event_id = str(uuid.uuid4())
-        timestamp = datetime.fromtimestamp(now, timezone.utc).isoformat()
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
+            now = int(time.time())
+            timestamp = datetime.fromtimestamp(now, timezone.utc).isoformat()
+            # Credentials or privileges may have changed during Argon2 verification.
+            if success and not db.execute(
+                "SELECT 1 FROM users WHERE id=? AND password_hash=? AND role=?",
+                (user["id"], stored_hash, user["role"])
+            ).fetchone():
+                return 503, None
             if db.execute("SELECT count(*) FROM outbox").fetchone()[0] >= QUEUE_LIMIT:
                 raise QueueFull()
             db.execute("INSERT INTO outbox VALUES (?, ?, ?, ?, ?, ?)",
@@ -171,10 +195,33 @@ class Store:
         with self.connect() as db:
             rows = db.execute("SELECT * FROM outbox ORDER BY occurred_at,event_id LIMIT ?",
                               (limit,)).fetchall()
-        return [{
+        events = [{
             "schema_version": 1, "event_id": row["event_id"],
             "source_id": "edge-auth-local", "source_type": "edge_auth",
             "occurred_at": row["occurred_at"], "event_type": row["event_type"],
             "subject_id": row["subject_id"], "request_id": row["request_id"],
             "attributes": {"result_code": row["result_code"]},
         } for row in rows]
+        for event in events:
+            validate_event(event)
+        if len(json.dumps(events).encode()) > 65536:
+            raise ValueError("Oversized telemetry batch")
+        return events
+
+
+def validate_event(event):
+    """Reject malformed local records before exposing a batch to a consumer."""
+    for key in ("event_id", "request_id", "subject_id"):
+        value = event[key]
+        if key == "subject_id" and value is None and event["event_type"] == "login_failure":
+            continue
+        if not isinstance(value, str) or str(uuid.UUID(value)) != value:
+            raise ValueError("Invalid telemetry identifier")
+    timestamp = datetime.fromisoformat(event["occurred_at"])
+    if timestamp.tzinfo != timezone.utc or timestamp.isoformat() != event["occurred_at"]:
+        raise ValueError("Invalid telemetry timestamp")
+    codes = {"login_success": "success", "login_failure": "invalid_credentials"}
+    if event["attributes"]["result_code"] != codes[event["event_type"]]:
+        raise ValueError("Inconsistent telemetry result")
+    if len(json.dumps(event).encode()) > 2048:
+        raise ValueError("Oversized event")

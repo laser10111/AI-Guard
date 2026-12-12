@@ -1,4 +1,5 @@
 """Minimal HTTPS-only local authentication application."""
+import asyncio
 import hmac
 import secrets
 import sqlite3
@@ -19,6 +20,7 @@ from edge.store import (RATE_SECONDS, SESSION_SECONDS, QueueFull, Store, digest,
 SESSION_COOKIE = "__Host-edge-session"
 CSRF_COOKIE = "__Host-edge-login-csrf"
 MAX_FORM = 4096
+FORM_SECONDS = 5
 TEMPLATES = Environment(
     loader=FileSystemLoader(Path(__file__).parent / "templates"),
     autoescape=select_autoescape(("html", "xml"), default=True),
@@ -30,6 +32,14 @@ class InvalidForm(Exception):
 
 
 async def read_form(request, expected):
+    try:
+        async with asyncio.timeout(FORM_SECONDS):
+            return await parse_form(request, expected)
+    except TimeoutError:
+        raise InvalidForm() from None
+
+
+async def parse_form(request, expected):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != \
             "application/x-www-form-urlencoded":
         raise InvalidForm()
@@ -59,7 +69,8 @@ def clear_cookie(response, name):
 
 
 def same_origin(request):
-    return request.headers.get("origin") == f"https://{request.headers.get('host')}"
+    hosts = request.headers.getlist("host")
+    return len(hosts) == 1 and request.headers.getlist("origin") == [f"https://{hosts[0]}"]
 
 
 def login_page(error="", status=200):
@@ -87,7 +98,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
 
     @app.middleware("http")
     async def transport_and_headers(request, call_next):
-        if request.url.scheme != "https":
+        if request.scope["scheme"] != "https":
             response = PlainTextResponse("HTTPS required", status_code=400)
         else:
             response = await call_next(request)
@@ -98,7 +109,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
-        if request.url.scheme == "https":
+        if request.scope["scheme"] == "https":
             response.headers["Strict-Transport-Security"] = "max-age=300"
         return response
 
