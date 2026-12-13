@@ -71,15 +71,15 @@ Gałąź: `stage-03-cloud`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-026 | Implementacja centralnego API | P0 | TODO |
-| AG-027 | Centralna baza zdarzeń | P0 | TODO |
-| AG-028 | Uwierzytelnianie usług | P0 | TODO |
-| AG-029 | Szyfrowanie transmisji | P0 | TODO |
-| AG-030 | Walidacja zdarzeń | P0 | TODO |
-| AG-031 | Integracja Edge–Cloud | P0 | TODO |
-| AG-032 | Integracja logów reverse proxy | P0 | TODO |
-| AG-033 | Testy integracyjne | P0 | TODO |
-| AG-034 | Audyt, poprawki i retest | P0 | TODO |
+| AG-026 | Implementacja centralnego API | P0 | IN PROGRESS |
+| AG-027 | Centralna baza zdarzeń | P0 | IN PROGRESS |
+| AG-028 | Uwierzytelnianie usług | P0 | IN PROGRESS |
+| AG-029 | Szyfrowanie transmisji | P0 | IN PROGRESS |
+| AG-030 | Walidacja zdarzeń | P0 | IN PROGRESS |
+| AG-031 | Integracja Edge–Cloud | P0 | IN PROGRESS |
+| AG-032 | Integracja logów reverse proxy | P0 | IN PROGRESS |
+| AG-033 | Testy integracyjne | P0 | IN PROGRESS |
+| AG-034 | Audyt, poprawki i retest | P0 | IN PROGRESS |
 
 ## 5. Etap 4 – Klasyczna detekcja zagrożeń
 
