@@ -24,3 +24,13 @@ Ocena wstępna to iloczyn prawdopodobieństwa i wpływu w skali 1–3. Wyniki 1�
 | Przejęcie aktywnego ciasteczka | 1 × 3 | TLS, 30 min, unieważnienie po zmianie roli i hasła | Pozostaje ryzyko na przejętym urządzeniu |
 | Poprawna składniowo podmiana wpisu SQLite | 1 × 3 | Kontrola dostępu do pliku, walidacja F05 | Brak podpisu zdarzeń |
 | Powolne połączenie przed dotarciem do formularza | 1 × 2 | Loopback, limit połączeń Uvicorn | Brak testu długotrwałego obciążenia |
+
+## Etap 3 · ponowna ocena
+
+| Ryzyko | P × W | Ograniczenie | Stan |
+|---|---|---|---|
+| C01 · powtórzenie z innym ID | 1 × 2 | Unikalność w bazie i retest 409 | Poprawione |
+| Przejęcie tokenów lub plików | 2 × 3 | Prywatny katalog i krótki czas życia, plan rozdzielenia uprawnień | Otwarte w laboratorium |
+| Uszkodzona lub stara paczka blokuje źródło | 2 × 2 | Widoczny błąd, ręczna analiza, niezależne kolejki | Otwarte |
+| Zapełnienie dysku lub pominięcie wpisu HTTP | 2 × 2 | Jednorazowe środowisko, ograniczone kolejki. Brak rotacji i retencji Cloud | Otwarte |
+| E11 · TLS na PC | 2 × 2 | Połączenie przerwane, dowód TLS na Linuxie, lokalne ASGI | BLOCKED na PC |

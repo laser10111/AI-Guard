@@ -1,4 +1,26 @@
-# AI Guard — Edge v0.1.0
+# AI Guard — monitoring v0.2.0
+
+## Pokaz w oknie na Windows
+
+W kopii Work `F:\workspace\AI-Guard-M2` na gałęzi `stage-03-cloud` kliknij dwukrotnie
+**Start-AI-Guard.cmd**. Wymaga Pythona 3.13 z Tk i lokalnej .venv z requirements-dev.txt.
+Korzystaj wyłącznie z losowych danych programu.
+
+1. Zmień podpowiedziane hasło użytkownika na dowolny błędny tekst i kliknij **Zaloguj się**.
+2. Kliknij ponownie **Użytkownik**, zaloguj się i sprawdź **Sprawdź dostęp do /admin**.
+   Zobaczysz 403. Wyloguj się.
+3. Wybierz **Administrator**, zaloguj się i kliknij **Monitoring Cloud**.
+   W świeżo otwartym oknie oczekuj 2 sukcesów i 1 odmowy. Wiersze łączą wynik z kodem HTTP.
+   Żądań HTTP jest więcej, ponieważ obejmują też formularze, kontrolę sesji i wylogowanie.
+4. Przycisk **Dziennik lokalny** przywraca historię operacji. Po zamknięciu programu
+   tymczasowe bazy znikają. Nie używaj rzeczywistych danych.
+
+Okno wywołuje FastAPI wewnątrz procesu. Nie potrzebuje Internetu ani certyfikatów.
+Wariant sieciowy testuje Nginx i osobne usługi przez HTTPS w laboratorium Linux.
+[Odtworzenie i dowody](docs/evidence/stage-03/verification.md) · [Audyt](docs/security/audits/stage-03.md).
+Reguły, zintegrowane ML i alerty pozostają w planie.
+
+## Osobny serwer Edge z etapu 2
 
 Aplikacja laboratoryjna uruchamia logowanie FastAPI przez HTTPS pod adresem
 [127.0.0.1:8443/login](https://127.0.0.1:8443/login). Konta, sesje i kolejka zdarzeń

@@ -14,6 +14,8 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from argon2.low_level import Type
 
+from telemetry import AUTH, validate
+
 SESSION_SECONDS = 1800
 RATE_SECONDS = 300
 QUEUE_LIMIT = 10000
@@ -191,11 +193,11 @@ class Store:
                 db.execute("DELETE FROM sessions WHERE token_hash=?", (digest(token),))
 
     def events(self, limit=100):
-        """Read-only bounded outbox; stage 3 will add authenticated delivery and ACK."""
+        """Read a bounded batch. Keep it until the collector confirms delivery."""
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Invalid batch size")
         with self.connect() as db:
-            rows = db.execute("SELECT * FROM outbox ORDER BY occurred_at,event_id LIMIT ?",
+            rows = db.execute("SELECT * FROM outbox ORDER BY rowid LIMIT ?",
                               (limit,)).fetchall()
         events = [{
             "schema_version": 1, "event_id": row["event_id"],
@@ -205,25 +207,12 @@ class Store:
             "attributes": {"result_code": row["result_code"]},
         } for row in rows]
         for event in events:
-            validate_event(event)
+            validate(event, AUTH)
         if len(json.dumps(events).encode()) > 65536:
             raise ValueError("Oversized telemetry batch")
         return events
 
-
-def validate_event(event):
-    """Reject malformed local records before exposing a batch to a consumer."""
-    for key in ("event_id", "request_id", "subject_id"):
-        value = event[key]
-        if key == "subject_id" and value is None and event["event_type"] == "login_failure":
-            continue
-        if not isinstance(value, str) or str(uuid.UUID(value)) != value:
-            raise ValueError("Invalid telemetry identifier")
-    timestamp = datetime.fromisoformat(event["occurred_at"])
-    if timestamp.tzinfo != timezone.utc or timestamp.isoformat() != event["occurred_at"]:
-        raise ValueError("Invalid telemetry timestamp")
-    codes = {"login_success": "success", "login_failure": "invalid_credentials"}
-    if event["attributes"]["result_code"] != codes[event["event_type"]]:
-        raise ValueError("Inconsistent telemetry result")
-    if len(json.dumps(event).encode()) > 2048:
-        raise ValueError("Oversized event")
+    def acknowledge(self, events):
+        with self.connect() as db:
+            db.executemany("DELETE FROM outbox WHERE event_id=?",
+                           [(event["event_id"],) for event in events])

@@ -71,15 +71,18 @@ Gałąź: `stage-03-cloud`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-026 | Implementacja centralnego API | P0 | TODO |
-| AG-027 | Centralna baza zdarzeń | P0 | TODO |
-| AG-028 | Uwierzytelnianie usług | P0 | TODO |
-| AG-029 | Szyfrowanie transmisji | P0 | TODO |
-| AG-030 | Walidacja zdarzeń | P0 | TODO |
-| AG-031 | Integracja Edge–Cloud | P0 | TODO |
-| AG-032 | Integracja logów reverse proxy | P0 | TODO |
-| AG-033 | Testy integracyjne | P0 | TODO |
-| AG-034 | Audyt, poprawki i retest | P0 | TODO |
+| AG-026 | Implementacja centralnego API | P0 | DONE |
+| AG-027 | Centralna baza zdarzeń | P0 | DONE |
+| AG-028 | Uwierzytelnianie usług | P0 | DONE |
+| AG-029 | Szyfrowanie transmisji | P0 | DONE |
+| AG-030 | Walidacja zdarzeń | P0 | DONE |
+| AG-031 | Integracja Edge–Cloud | P0 | DONE |
+| AG-032 | Integracja logów reverse proxy | P0 | DONE |
+| AG-033 | Testy integracyjne | P0 | DONE |
+| AG-034 | Audyt, poprawki i retest | P0 | DONE |
+
+[Weryfikacja AG-026–034](../evidence/stage-03/verification.md) obejmuje pokaz lokalny i TLS z Nginx na Linuxie.
+Połączenie sieciowe na Windows Work pozostaje ograniczone przez błąd weryfikacji certyfikatu.
 
 ## 5. Etap 4 – Klasyczna detekcja zagrożeń
 

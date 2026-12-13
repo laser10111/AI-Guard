@@ -7,3 +7,7 @@ Etap 2: agent AI przygotował implementację, testy i dokumentację na stage-02-
 12.12.2026 — autor zlecił weryfikację implementacji i określił kryteria odbioru.
 Asystent wykonał przegląd kodu, przygotował poprawki, testy, raport i instrukcję demonstracji.
 Wyniki wykonania CI są powiązane z konkretnymi wersjami kodu.
+
+13.12.2026 — autor wybrał monitoring jako kolejny krok po pokazie. Asystent przygotował
+kolektor, eksport, integrację Nginx, podgląd w Tkinter, testy, poprawkę C01 i dokumentację.
+Autor odpowiada za własną prezentację i objaśnienie decyzji. Nie deklarujemy odbioru przez prowadzącego.

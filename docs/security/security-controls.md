@@ -28,3 +28,12 @@ zakresu wykonanych testów, nie bezpieczeństwa produkcyjnego.
 - Maksymalnie dwa wywołania weryfikacji naraz ograniczają koszt pamięci Argon2 do około 128 MiB plus narzut. Kolejne żądanie dostaje 503. Odczyt formularza ma limit pięciu sekund.
 - Polityka `same-origin` zachowuje Origin formularza wysłanego z własnej strony. Aplikacja sprawdza pojedynczy Origin, token i ciasteczko. Zewnętrzny adres nie otrzymuje odsyłacza.
 - Ciasteczko sesji jest poświadczeniem. Jego przejęcie nadal pozwoli używać sesji do wygaśnięcia lub unieważnienia. TLS chroni transport, HttpOnly ogranicza odczyt przez skrypty, Secure ogranicza wysyłanie do HTTPS, a SameSite ogranicza żądania między witrynami.
+
+## AG-026–034 · Cloud
+
+- POST /v1/events przyjmuje wyłącznie HTTPS, jeden nagłówek Bearer i application/json bez kodowania treści. Brak tras odczytu i dokumentacji API.
+- Weryfikacja tokenów o długości 256 bitów z porównaniem stałoczasowym. Token wiąże paczkę z konkretnym źródłem.
+- Maksymalnie 120 żądań w ruchomej minucie na rozpoznane źródło, jeden proces, limit współbieżności Uvicorn 20, odczyt ciała do 5 s. 64 KiB na paczkę, do 100 wpisów po 2 KiB.
+- UTC w oknie od 24 godzin przed odbiorem do 60 sekund po nim. Licznik odrzuconych paczek poza oknem w pamięci kolektora.
+- Parametry SQL, transakcja SQLite, unikalność per źródło dla ID zdarzenia i żądania. Konflikt zmienionego wpisu wycofuje całą paczkę. Potwierdzenie po zatwierdzeniu.
+- Podgląd w oknie sprawdza /admin oraz aktywną rolę w bazie przed odczytem i co dwie sekundy. Każdy, kto obsługuje pokaz, może wybrać fikcyjne konto administratora.

@@ -98,10 +98,12 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
 
     @app.middleware("http")
     async def transport_and_headers(request, call_next):
+        request.state.request_id = str(uuid.uuid4())
         if request.scope["scheme"] != "https":
             response = PlainTextResponse("HTTPS required", status_code=400)
         else:
             response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -151,7 +153,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
             raise InvalidForm()
         peer = request.client.host if request.client else "unknown"
         status, token = await run_in_threadpool(
-            authenticate_limited, username, password, peer, str(uuid.uuid4()),
+            authenticate_limited, username, password, peer, request.state.request_id,
             request.cookies.get(SESSION_COOKIE))
         if status == 429:
             response = login_page("Za dużo prób. Spróbuj później.", status)

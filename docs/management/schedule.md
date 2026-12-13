@@ -55,3 +55,10 @@ Harmonogram może być aktualizowany w przypadku wykrycia podatności, problemó
 Priorytetem jest poprawność i bezpieczeństwo działającego MVP. Funkcjonalności opcjonalne mogą zostać pominięte w przypadku ograniczeń czasowych.
 
 Dokumentacja i materiały dowodowe są przygotowywane równolegle z implementacją.
+
+## Wykonanie 13.12.2026
+
+Etap 3 v0.2.0 zrealizowano i sprawdzono 13 grudnia. Integracja laboratoryjna obejmuje
+przepływ Edge–Nginx–Cloud. To dowód techniczny do M3. Formalny odbiór i indywidualne
+terminy M3/M4 wymagają potwierdzenia. Daty w tabeli pozostają planem pierwotnym.
+Etap 4 oczekuje na decyzję autora.

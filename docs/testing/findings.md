@@ -15,3 +15,10 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 | E09 niskie | Próba Windows wypisywała HTML formularza z jednorazowego środowiska CI, w tym losową wartość CSRF bez ciasteczka. | Wyjście curl przekierowano do NUL. Kontrola logów Windows w 48948850826 PASS. |
 | E10 test | W 48948850826 odczyt adresu tuż po kliknięciu Wyloguj nie potwierdził przekierowania. | Test oczekuje do 10 s na adres i formularz, po czym sprawdza ponownie stronę chronioną. Retest na develop w 48949212296 PASS. |
 | E11 środowisko | Lokalny filtr HTTPS przedstawia inny certyfikat niż Edge. Przyjęcie go bez weryfikacji grozi przesłaniem formularza do niepotwierdzonego odbiorcy. | Odmowa połączenia przed wysłaniem danych. Retest z laboratoryjnym urzędem certyfikacji również BLOCKED. Wymagany test z potwierdzonym certyfikatem w zatwierdzonym laboratorium. |
+
+## Etap 3 · 13.12.2026
+
+| ID | Obserwacja | Korekta i retest |
+|---|---|---|
+| C01 średnie | Dwa event_id dla request_id jednego źródła mogły zawyżać liczbę prób. Pierwszy test zwrócił 204. | Unikalny indeks (request_id, source_id). Test regresji zwraca 409, drugi strumień dozwolony. PASS. |
+| E11 środowisko | Windows Work 9443 przerwał weryfikację przed HTTP. Nie badano ponownie wystawcy. | TLS przez Nginx i eksport do Cloud PASS na Linuxie. Lokalnie BLOCKED. |

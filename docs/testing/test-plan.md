@@ -32,3 +32,15 @@ Autor uruchamia testy na fikcyjnych danych. Przed integracją zachowuje identyfi
 | T-AUTH-13 | Chrome i klient HTTPS | Logowanie, role i wylogowanie przez TLS w odizolowanym środowisku |
 | T-AUTH-14 | Powtórzony Origin, znaki spoza ASCII, znaczniki HTML | Odmowa lub bezpieczne kodowanie wartości |
 | T-LOG-03 | Wymuszony błąd SQLite i niespójny kod zdarzenia | Wycofanie całej transakcji i odrzucenie uszkodzonej paczki |
+
+## Etap 3 · tests/test_cloud.py i tests/cloud_https.py
+
+| ID | Próba | Oczekiwany wynik |
+|---|---|---|
+| T-API-01/04 | Tokeny, schemat i granice paczki | Odmowa obcego źródła, akceptacja 64 KiB i 100 poprawnych rekordów, odmowa 1 bajtu ponad limit |
+| T-API-02/03 | Restart, konflikt, współbieżność, ponowienie z innym ID | Jedna decyzja na żądanie i źródło, brak zapisu fragmentu |
+| T-API-05 | Awaria dysku lub błędne potwierdzenie | Brak usunięcia niepotwierdzonych wpisów |
+| T-API-06 | Stare i przyszłe dane, częstotliwość | 422, licznik odrzuceń i niezależne limity źródeł |
+| T-LOG-01/02 | Logi proxy i auth w ASGI i przez TLS | Brak znaczników, zgodne kody i korelacja, pusty ponowny eksport |
+| T-LOG-04 | Niepełny wiersz i błędna trasa | Brak przesunięcia pozycji poza poprawny rekord |
+| T-MON-01 | Podgląd w oknie | Odmowa zwykłej roli i ukrycie po wygaśnięciu lub wylogowaniu |
