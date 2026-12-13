@@ -49,3 +49,12 @@ w teście TLS. Izolacja kontenerowa i ACL na komputerze autora nie są potwierdz
 Opcja `--lab` kieruje bazę i certyfikaty do wybranego katalogu. Skrypt PowerShell
 sprawdza listę uprawnień przed wygenerowaniem klucza. Zaufanie do certyfikatu testu Chrome
 jest ograniczone do jednorazowego środowiska CI. Transport między strefami pozostaje w planie.
+
+## Etap 3
+
+TB02. Nginx ma stały adres Edge, sprawdza jego certyfikat i usuwa podany X-Request-ID.
+Edge tworzy własny UUID i nie ufa forwarded headers. W laboratorium adres proxy jest wspólny dla klientów.
+TB03. Eksporter używa tylko 127.0.0.1:9443, jawnie wskazanego certyfikatu Cloud, bez przekierowań
+i bez proxy środowiskowego. Sekrety inicjowane jednokrotnie w prywatnym katalogu.
+TB04/TB06. Okno jest jednym procesem z syntetycznymi kontami i aktywną kontrolą roli.
+Nie izoluje operatora systemu ani użytkownika z możliwością wybrania demonstracyjnej zakładki admina.

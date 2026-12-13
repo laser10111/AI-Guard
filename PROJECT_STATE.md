@@ -1,4 +1,22 @@
-# AI Guard — stan po weryfikacji lokalnej, 12.12.2026
+# AI Guard — monitoring v0.2.0, 13.12.2026
+
+Etap 3 na `stage-03-cloud`, kod `15d98db`. [Audyt](docs/security/audits/stage-03.md)
+i [dowody](docs/evidence/stage-03/verification.md). Security Gate PASS dla prototypu.
+Pełna seria 55 testów i 18 podprzypadków PASS. Nginx oraz TLS Edge–Cloud PASS na Linuxie
+w [CI](https://github.com/laser10111/AI-Guard/actions/runs/49146590515).
+Na Windows Work test sieciowy 9443 BLOCKED, szczegóły w dowodach. Nie zmieniano ochrony hosta.
+
+Pokaz w `F:\workspace\AI-Guard-M2` działa dwuklikiem Start-AI-Guard.cmd.
+Po zalogowaniu jako Administrator wybierz Monitoring Cloud. Kolektor ma oddzielną SQLite.
+W oknie zapis jest automatyczny, bazy tymczasowe, bez ruchu sieciowego. W laboratorium Linux
+eksporter działa partiami na wywołanie. Nginx dostarcza minimalny log HTTP.
+[Scenariusz](README.md) obejmuje zwykłe konto, odmowę i weryfikację liczników.
+
+Przy wznowieniu sprawdź stan integracji gałęzi i CI. Kolejny zakres to AG-035–040
+po decyzji autora. Nie rozpoczęto detekcji. Main wymaga odrębnej zgody.
+Poniższe wpisy są historyczne.
+
+## Stan po weryfikacji lokalnej, 12.12.2026
 
 Próbny odbiór M2 przypada 13.12.2026 według autora. [Lista M2](docs/management/m2-checklist.md).
 Edge v0.1.0 (AG-016–025) zintegrowano przez [PR #2](https://github.com/laser10111/AI-Guard/pull/2).
@@ -9,10 +27,53 @@ zaliczyło HTTPS na Linux i Windows oraz formularz Chrome na Linux.
 
 - W `F:\workspace\AI-Guard-M2` działa `.venv` z Pythonem 3.13.15. PyPI i instalacja z requirements-dev.txt działają.
 - Lokalnie zaliczono 29 testów i 18 podprzypadków, kontrole kodu, audyt 64 pakietów oraz odtworzenie wyników PoC M2.
-- Na PC serwer Edge wystartował, ale pokaz HTTPS na porcie 8443 jest **BLOCKED**. Filtr HTTPS przedstawia inny certyfikat. Lokalny Chrome **NOT RUN**.
+- Na PC serwer Edge wystartował, ale pokaz HTTPS na porcie 8443 jest **BLOCKED**. [Diagnoza E11](docs/evidence/stage-02/e11.md) na cb09c21 potwierdziła podmianę certyfikatu przez filtr HTTPS w obu wariantach. Lokalny Chrome **NOT RUN**.
 - Obie role sprawdzono dodatkowo przez TLS w pamięci. Serwer zakończono. Nie przygotowano trwałej bazy ani kont demonstracyjnych.
-- Docker i Compose są niedostępne w tej sesji. [Audyt](docs/security/audits/stage-02.md) i [dowody](docs/evidence/stage-02/verification.md) opisują zakres prób i ograniczenia.
+- Docker i Compose są niedostępne w tej sesji. Scenariusz testu wewnątrz jednego kontenera pozostaje **NOT RUN**. [Audyt](docs/security/audits/stage-02.md) i [dowody](docs/evidence/stage-02/verification.md) opisują zakres prób i ograniczenia.
 
 Przy wznowieniu sprawdź stan gałęzi i ponów próbę HTTPS w zatwierdzonym laboratorium z potwierdzoną tożsamością serwera.
 Do tego czasu na M2 można pokazać testy lokalne i dowody CI. Etap 3 wymaga nowej dyspozycji.
 Terminy M3/M4 wymagają potwierdzenia. Wydanie na main wymaga zgody autora.
+
+## Pokaz lokalny 13.12.2026 — AG-024
+
+W kopii Work na lokalnej gałęzi `agent/edge-demo` uruchom `Start-AI-Guard.cmd`
+dwuklikiem. Wymaga istniejącej .venv z requirements-dev.txt i Pythona z Tk.
+Wybierz Użytkownik lub Administrator, kliknij Zaloguj, sprawdź dostęp do
+/admin i wyloguj się. Losowe dane i oddzielna baza SQLite są tymczasowe.
+
+Okno korzysta z istniejących tras FastAPI przez HTTPX ASGI w jednym procesie.
+Nie otwiera portu. Weryfikacja HTTPS na Windows pozostaje BLOCKED (E11).
+Lokalna próba przycisków potwierdziła odmowę dla błędnego hasła (401),
+role (403/200) i odmowę po wylogowaniu (401). Pytest 29 testów i 18
+podprzypadków PASS. Ruff i Bandit od medium dla klienta PASS.
+
+## Interfejs Edge 13.12.2026 — AG-024
+
+Okno można skalować i maksymalizować.
+Przycisk w prawym górnym rogu i Ctrl+T przełączają jasny oraz ciemny motyw w bieżącym
+uruchomieniu. Dziennik okna zawiera czas, nazwę operacji i kod odpowiedzi dla ośmiu
+ostatnich zdarzeń. Grafika odcisku palca jest dekoracyjna. Program nie pobiera biometrii.
+
+Sprawdzono skalowanie w ośmiu rozmiarach od 810×520 do 2560×1350, maksymalizację,
+zmianę motywu przy edycji danych oraz podczas aktywnej sesji i scenariusze
+401, 403, 200 oraz wylogowanie. Kontrole klienta nie obejmują testu sieciowego E11.
+
+## Odzyskiwanie dostępu w oknie Edge — 13.12.2026
+
+Na gałęzi `agent/edge-demo` w ciągu 5 minut po zalogowaniu kliknij
+„Wygeneruj kod zapasowy”. Zapisz kod, ukryj go, wyloguj się i wybierz
+„Zapomniałem hasła”. Podaj login, kod oraz dwukrotnie fikcyjne hasło
+(12–128 znaków). Po zmianie wpisz je ręcznie. Konto, nowe hasło i kod
+istnieją tylko do zamknięcia tej instancji aplikacji. Używaj danych fikcyjnych.
+Nie dodano tras sieciowych ani zmian w Cloud. [Zasady](docs/security/identity-management.md).
+
+## Zapamiętaj hasło — klient okienkowy, AG-024
+
+Opcja domyślnie wyłączona. Po udanym logowaniu uzupełnia pole po wylogowaniu
+tylko dla wybranego konta w tym uruchomieniu. Odznaczenie lub reset hasła
+usuwa zapamiętaną wartość. Zakładki kont nadal wstawiają początkowe dane
+demonstracyjne. Po zmianie hasła to uzupełnianie przestaje działać dla tego konta.
+Każdy z dostępem do okna może użyć zapamiętanego hasła. Tylko fikcyjne dane.
+Sprawdzono w obu motywach wylogowanie, różne role, błędne hasło, odznaczenie
+opcji i reset przy użyciu kodu. Próby GUI PASS.

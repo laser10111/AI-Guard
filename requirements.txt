@@ -1,6 +1,7 @@
-# Stage 1 PoC + Stage 2 Edge (direct dependencies).
+# Stage 1 PoC + Edge + Cloud (direct dependencies).
 scikit-learn==1.10.0
 fastapi==0.167.0
 uvicorn==0.56.0
 argon2-cffi==25.1.0
 Jinja2==3.1.6
+httpx==0.28.1

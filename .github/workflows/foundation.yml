@@ -2,7 +2,7 @@ name: Foundation checks
 
 on:
   push:
-    branches: [stage-01-foundation, stage-02-auth, develop, 'agent/**']
+    branches: [stage-01-foundation, stage-02-auth, stage-03-cloud, develop, 'agent/**']
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
@@ -35,17 +35,26 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
       - name: Lint
-        run: python -m ruff check edge poc tests scripts
+        run: python -m ruff check edge cloud edge_demo.py telemetry.py poc tests scripts
       - name: Functional and regression tests
         run: python -m pytest -q
       - name: Repository hygiene
         run: python scripts/check_foundation.py
       - name: Static security analysis
-        run: python -m bandit -r edge poc scripts -ll
+        run: python -m bandit -r edge cloud edge_demo.py telemetry.py poc scripts -ll
       - name: Audit dependencies
         run: python -m pip_audit --strict --progress-spinner off
       - name: Reproduce ML experiment
         run: python -m poc.isolation_forest
+      - name: Cloud HTTPS and Nginx integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v nginx >/dev/null; then
+            (cd "$RUNNER_TEMP" && apt-get download nginx && dpkg-deb -x nginx_*.deb nginx-local)
+            export PATH="$RUNNER_TEMP/nginx-local/usr/sbin:$PATH"
+          fi
+          bash scripts/test-monitoring.sh
       - name: Edge HTTPS smoke test
         shell: bash
         run: |

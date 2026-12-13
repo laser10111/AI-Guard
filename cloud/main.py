@@ -1,0 +1,135 @@
+"""Authenticated write-only collector. No browser or user credentials."""
+import asyncio
+import hashlib
+import hmac
+import sqlite3
+import time
+from collections import deque
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, Request, Response
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from telemetry import MAX_BODY, SOURCES, canonical, decode_batch, require
+
+
+class Conflict(Exception):
+    """An existing event ID was reused for different content."""
+
+
+class Ledger:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        with closing(self.connect()) as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS events (
+                    source_id TEXT NOT NULL, event_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL, event_type TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL, received_at TEXT NOT NULL, payload TEXT NOT NULL,
+                    PRIMARY KEY (source_id, event_id)
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS one_per_request ON events(request_id, source_id);
+                CREATE INDEX IF NOT EXISTS by_kind ON events(event_type, occurred_at);
+            """)
+        self.path.chmod(0o600)
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=2)
+
+    def save(self, events, received):
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            for event, _ in events:
+                key = event["source_id"], event["event_id"]
+                payload = canonical(event)
+                old = db.execute("SELECT payload FROM events WHERE source_id=? AND event_id=?",
+                                 key).fetchone()
+                if old:
+                    if old[0] != payload:
+                        raise Conflict()
+                    continue
+                db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?)",
+                           (*key, event["request_id"], event["event_type"],
+                            event["occurred_at"], received.isoformat(), payload))
+
+    def summary(self):
+        """Local operator view only. Count authentication decisions separately from HTTP."""
+        with closing(self.connect()) as db:
+            db.execute("BEGIN")
+            totals = dict(db.execute("SELECT event_type,count(*) FROM events GROUP BY event_type"))
+            recent = db.execute("""
+                SELECT a.occurred_at, a.event_type,
+                       (SELECT json_extract(p.payload, '$.attributes.status') FROM events p
+                        WHERE p.request_id=a.request_id AND p.event_type='http_request'
+                        LIMIT 1)
+                FROM events a WHERE a.event_type IN ('login_success','login_failure')
+                ORDER BY a.rowid DESC LIMIT 6
+            """).fetchall()
+        return totals, recent
+
+
+def create_collector(path, tokens):
+    require(tokens.keys() == SOURCES.keys() and len(set(tokens.values())) == len(SOURCES))
+    for value in tokens.values():
+        require(isinstance(value, str) and len(value) == 64
+                and all(c in "0123456789abcdef" for c in value))
+    credentials = {name: "Bearer " + value for name, value in tokens.items()}
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    ledger = app.state.ledger = Ledger(path)
+    app.state.expired = 0
+    limits = {name: deque() for name in SOURCES}
+
+    @app.post("/v1/events")
+    async def collect(request: Request):
+        if request.scope["scheme"] != "https":
+            return Response(status_code=400)
+        auth = request.headers.getlist("authorization")
+        if len(auth) != 1 or not auth[0].isascii():
+            return Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+        matches = [name for name, expected in credentials.items()
+                   if hmac.compare_digest(auth[0], expected)]
+        if not matches:
+            return Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+        source = matches[0]
+        window = limits[source]
+        now = time.monotonic()
+        while window and window[0] <= now-60:
+            window.popleft()
+        if len(window) >= 120:
+            return Response(status_code=429, headers={"Retry-After": "60"})
+        window.append(now)
+        if (request.headers.getlist("content-type") != ["application/json"]
+                or "content-encoding" in request.headers):
+            return Response(status_code=415)
+        body = bytearray()
+        try:
+            async with asyncio.timeout(5):
+                async for chunk in request.stream():
+                    if len(body) + len(chunk) > MAX_BODY:
+                        return Response(status_code=413)
+                    body.extend(chunk)
+            events = decode_batch(body, source)
+        except TimeoutError:
+            return Response(status_code=408)
+        except (ValueError, RecursionError, OverflowError):
+            return Response(status_code=400)
+        received = datetime.now(timezone.utc)
+        if any(not received-timedelta(days=1) <= stamp <= received+timedelta(seconds=60)
+               for _, stamp in events):
+            app.state.expired += 1
+            return Response(status_code=422)
+        try:
+            await run_in_threadpool(ledger.save, events, received)
+        except (Conflict, sqlite3.IntegrityError):
+            return Response(status_code=409)
+        except sqlite3.Error:
+            return Response(status_code=503)
+        return Response(status_code=204, headers={"X-Batch-SHA256": hashlib.sha256(body).hexdigest(),
+                                                  "Cache-Control": "no-store"})
+
+    return app

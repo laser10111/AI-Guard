@@ -39,3 +39,15 @@ Nie obejmuje ona gniazda TCP, filtra HTTPS ani przeglądarki. Warunkiem pokazu n
 zweryfikowanie certyfikatu Edge i powtórzenie scenariusza dla obu ról w dopuszczonym środowisku.
 
 [Usterki i retest](../../testing/findings.md) · [Dowody](../../evidence/stage-02/verification.md) · [Ryzyka](../risk-register.md)
+
+## Uzupełnienie lokalne — odzyskiwanie hasła, 13.12.2026
+
+Sprawdzono klienta desktopowego na bazie 2208c0c i moduł edge/recovery.py.
+W przeglądzie uwzględniono związanie kodu z kontem, brak sekretów w historii,
+czas od logowania, podwójne użycie i równoległą zmianę hasła. Pięć nowych
+testów w tests/test_recovery.py zaliczonych. Pełny pytest zakończył się wynikiem
+34 testy i 18 podprzypadków PASS. Ruff i Bandit od medium PASS.
+W oknie sprawdzono obie role, błędne potwierdzenie, ponowne użycie kodu, zmianę
+motywu i osiem rozmiarów okna. Pozostaje ryzyko odczytu kodu z ekranu oraz
+zablokowania odzyskiwania na pięć minut w całej instancji.
+Próby wykonano na fikcyjnych kontach bez ruchu sieciowego. E11 pozostaje otwarte.

@@ -1,6 +1,6 @@
 # Przepływy danych i kontrakt zdarzeń
 
-F01–F03 działają lokalnie. Od F04 diagram przedstawia plan integracji.
+W etapie 3 sprawdzono F01–F06. Pełne F07–F10 pozostają w planie.
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ flowchart TD
 | F08 | Identyfikator alertu, metoda, score, wersja modelu/reguł | Dane wejściowe traktowane jako niezaufany tekst | T-DET-01, T-UI-01 |
 | F09–10 | Filtrowane zdarzenia/alerty i sesja administratora | RBAC po stronie serwera, kodowanie HTML, CSRF, limity zapytań | T-UI-01..03 |
 
-## Minimalny kontrakt F05 (do implementacji w etapie 3)
+## Minimalny kontrakt F05 (wersja 1)
 
 | Pole | Typ / ograniczenie | Pochodzenie |
 |---|---|---|
@@ -51,8 +51,7 @@ paczki jest idempotentne: zapisane identyfikatory nie tworzą kolejnych rekordó
 Zegar źródła: dopuszczalne do 60 s w przyszłości i 24 h opóźnienia; starsze zdarzenia
 trafiają do kontrolowanego odrzucenia z licznikiem. `received_at` zawsze ustala Cloud.
 Kolejka ma limit 10 000 zdarzeń; przepełnienie jest widocznym błędem telemetrycznym.
-Po 24 h zdarzenie nie jest automatycznie odtwarzane jako nowe. Są to parametry projektu,
-do zweryfikowania testami, nie obecne gwarancje działania.
+Po 24 h zdarzenie nie jest automatycznie odtwarzane jako nowe. Wartości obowiązują dla każdej kolejki oddzielnie. Przeterminowana paczka pozostaje u nadawcy.
 
 ## Unikanie podwójnego liczenia
 
@@ -75,3 +74,15 @@ Po sprawdzeniu Argon2id osobna transakcja potwierdza aktualność konta, zapisuj
 i przy sukcesie zastępuje poprzednią sesję. Błąd zapisu sesji wycofuje również zdarzenie.
 Store.events sprawdza spójność kodu, UUID, UTC i rozmiar danych F05 przed wydaniem
 paczki. Odbiorca będzie odpowiedzialny za autoryzację źródła i kontrolę świeżości.
+
+## Wersja 0.2.0 · F04–F06
+
+Nginx :8444 przekazuje żądanie do Edge :8443 po TLS. Odpowiedź dostarcza X-Request-ID.
+Nginx zapisuje minimalne wiersze JSON. Eksporter wczytuje do 100 pełnych wierszy
+i w jednej transakcji przesuwa pozycję pliku z zapisem do kolejki proxy. Oddzielnie
+odczytuje kolejkę auth. Wysyła po jednej tablicy JSON na źródło do POST /v1/events
+na :9443. HTTP 204 z X-Batch-SHA256 oznacza potwierdzenie dokładnie tych bajtów.
+Przy błędzie transportu następuje jedno ponowienie. Brak potwierdzenia pozostawia dane.
+Konflikt 409 lub przeterminowanie 422 wymagają analizy przed ponownym eksportem.
+Każdy identyfikator jest kanonicznym UUID. Proxy używa request_id również jako event_id.
+Czas to ISO 8601 z przesunięciem +00:00. received_at wyznacza wyłącznie kolektor.
