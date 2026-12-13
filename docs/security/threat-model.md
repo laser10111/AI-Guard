@@ -31,3 +31,14 @@ Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozo
 | T/R | Niespójny wynik albo częściowy zapis | Zamknięty kod wyniku i transakcja sesji ze zdarzeniem |
 | I | Odczyt klucza TLS przez inne konto systemowe | Prywatny katalog i weryfikacja uprawnień |
 | D | Powolny formularz i wyczerpanie miejsc weryfikacji | Limit czasu, dwa miejsca, zwolnienie w finally |
+
+## STRIDE · etap 3
+
+| Kategoria | Zagrożenie | Kontrola i ograniczenie |
+|---|---|---|
+| S | Podszycie się proxy pod Edge | Odrębne tokeny powiązane z kontraktem. Przejęcie wspólnego katalogu zagraża obu. |
+| T | Zamiana wyniku lub potwierdzenia | TLS, suma paczki w potwierdzeniu, konflikt 409. Brak podpisu danych na dysku. |
+| R | Zaprzeczenie i ponowne zgłoszenie wpisu | Identyfikatory źródła, zdarzenia i żądania oraz czas odbioru. Brak niezmiennego archiwum. |
+| I | Ujawnienie formularza i sesji w logach | Lista pól, trasa bez parametrów, test znaczników. Ochrona dostępu do plików nadal wymagana. |
+| D | Zapełnienie kolejki lub kolektora | Limity i odrzucanie całej paczki. Stary wpis wymaga interwencji. |
+| E | Podgląd danych innej roli | Brak API odczytu. Lokalny podgląd sprawdza sesję i admina. Fizyczny dostęp do demonstracji pozwala wybrać rolę. |

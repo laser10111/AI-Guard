@@ -21,3 +21,9 @@ W Work na `9a47b60` odtworzono wynik 29 testów i 18 podprzypadków.
 TLS w pamięci potwierdził role i wylogowanie. Połączenie TCP z weryfikacją
 certyfikatu na PC pozostaje BLOCKED (E11), lokalny Chrome NOT RUN.
 [Porównanie z CI](../evidence/stage-02/verification.md).
+
+## Etap 3 · 13.12.2026
+
+15d98db · 55 testów i 18 podprzypadków PASS po poprawce C01. T-API-01–06 oraz
+T-LOG-01/02/04 PASS, integracja HTTPS z Nginx na Linuxie PASS. T-MON-01 PASS na Windows
+w oknie. TLS Cloud na PC BLOCKED. [Wyniki i polecenia](../evidence/stage-03/verification.md).

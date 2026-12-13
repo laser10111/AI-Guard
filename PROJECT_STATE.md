@@ -1,4 +1,22 @@
-# AI Guard — stan po weryfikacji lokalnej, 12.12.2026
+# AI Guard — monitoring v0.2.0, 13.12.2026
+
+Etap 3 na `stage-03-cloud`, kod `15d98db`. [Audyt](docs/security/audits/stage-03.md)
+i [dowody](docs/evidence/stage-03/verification.md). Security Gate PASS dla prototypu.
+Pełna seria 55 testów i 18 podprzypadków PASS. Nginx oraz TLS Edge–Cloud PASS na Linuxie
+w [CI](https://github.com/laser10111/AI-Guard/actions/runs/49146590515).
+Na Windows Work test sieciowy 9443 BLOCKED, szczegóły w dowodach. Nie zmieniano ochrony hosta.
+
+Pokaz w `F:\workspace\AI-Guard-M2` działa dwuklikiem Start-AI-Guard.cmd.
+Po zalogowaniu jako Administrator wybierz Monitoring Cloud. Kolektor ma oddzielną SQLite.
+W oknie zapis jest automatyczny, bazy tymczasowe, bez ruchu sieciowego. W laboratorium Linux
+eksporter działa partiami na wywołanie. Nginx dostarcza minimalny log HTTP.
+[Scenariusz](README.md) obejmuje zwykłe konto, odmowę i weryfikację liczników.
+
+Przy wznowieniu sprawdź stan integracji gałęzi i CI. Kolejny zakres to AG-035–040
+po decyzji autora. Nie rozpoczęto detekcji. Main wymaga odrębnej zgody.
+Poniższe wpisy są historyczne.
+
+## Stan po weryfikacji lokalnej, 12.12.2026
 
 Próbny odbiór M2 przypada 13.12.2026 według autora. [Lista M2](docs/management/m2-checklist.md).
 Edge v0.1.0 (AG-016–025) zintegrowano przez [PR #2](https://github.com/laser10111/AI-Guard/pull/2).

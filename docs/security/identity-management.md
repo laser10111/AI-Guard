@@ -42,3 +42,11 @@ transakcji. Wyzwalacz unieważnia sesje. Nowe hasło nie jest automatycznie wpis
 Dziennik pokazuje tylko czas, operację i jej wynik. Nie pokazuj kodu publicznie.
 Dostęp do okna umożliwia użycie wstępnie wypełnionych kont laboratoryjnych.
 Funkcja służy wyłącznie do prezentacji na danych fikcyjnych.
+
+## Tożsamość źródeł · etap 3
+
+W pokazie dwa losowe tokeny żyją w pamięci procesu. Test Linux wywołuje init tylko w nowym
+katalogu prywatnym. secrets/sources.json powstaje bez nadpisywania, z trybem 0600 na Linux.
+Kolektor i eksporter w laboratorium czytają ten sam plik. Token auth i token proxy są różne.
+Nie przekazuj ich w argumentach, zrzutach ani logach. Zmiana kluczy w tym jednorazowym
+laboratorium wymaga nowej instancji testu. Rotacja w działającej usłudze pozostaje w planie.

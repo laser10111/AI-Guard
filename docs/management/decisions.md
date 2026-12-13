@@ -14,3 +14,10 @@
 - ADR-008 (12.12.2026). Ruchome okno 300 sekund usuwa skok liczby dopuszczonych prób na granicy przedziału.
 - ADR-009. Dla Windows dodano opcję --lab i oddzielny prywatny katalog ze względu na szerokie odziedziczone uprawnienia katalogu roboczego.
 - ADR-010. Test Chrome uzupełnia testy HTTP o rzeczywiste zachowanie formularza i polityki odsyłacza.
+
+## Etap 3 · 13.12.2026
+
+- ADR-011. Kontynuacja od develop cb09c21 z zachowaniem klienta demonstracyjnego. Desktop wywołuje kolektor ASGI bez sieci. Osobny test Linux wymusza sprawdzenie realnych certyfikatów.
+- ADR-012. Każde źródło ma własny token i kolejkę. Potwierdzenie po zatwierdzeniu transakcji zawiera SHA-256 paczki. Dostarczenie może się powtórzyć, efekt zapisu jest jednokrotny.
+- ADR-013. Jeden request_id z Edge łączy odpowiedź HTTP z decyzją. Serwer ignoruje identyfikator klienta. Nginx zapisuje ID z odpowiedzi. Każde źródło ma najwyżej jeden wpis dla żądania.
+- ADR-014. Podgląd sześciu ostatnich decyzji jest częścią pokazu w lokalnym oknie. Odczyt wymaga aktywnej sesji admina. Osobny panel i tożsamość Cloud pozostają w etapie 6.
