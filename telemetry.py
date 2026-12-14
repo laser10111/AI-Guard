@@ -10,6 +10,10 @@ SOURCES = {AUTH: "edge_auth", PROXY: "edge_proxy"}
 FIELDS = {"schema_version", "event_id", "source_id", "source_type", "occurred_at",
           "event_type", "subject_id", "request_id", "attributes"}
 RESULTS = {"login_success": "success", "login_failure": "invalid_credentials"}
+RECOVERY = {"backup_code_issued": "issued", "backup_code_denied": "denied",
+            "password_reset_success": "changed", "password_reset_failure": "invalid",
+            "password_reset_throttled": "limited"}
+LOGIN = {**RESULTS, "login_throttled": "limited"}
 ROUTES = {"/login", "/logout", "/admin", "/", "other"}
 METHODS = {"GET", "POST", "OTHER"}
 MAX_BODY = 65536
@@ -35,7 +39,7 @@ def canonical(obj):
 
 def validate(event, source):
     require(isinstance(event, dict) and event.keys() == FIELDS)
-    require(type(event["schema_version"]) is int and event["schema_version"] == 1)
+    require(type(event["schema_version"]) is int and event["schema_version"] in (1, 2))
     require(event["source_id"] == source and event["source_type"] == SOURCES[source])
     for key in ("event_id", "request_id"):
         value = event[key]
@@ -45,10 +49,20 @@ def validate(event, source):
     attrs = event["attributes"]
     require(isinstance(attrs, dict) and isinstance(kind, str))
     if source == AUTH:
-        require(kind in RESULTS and attrs == {"result_code": RESULTS[kind]})
-        if subject is not None or kind == "login_success":
+        if event["schema_version"] == 1:
+            require(kind in RESULTS and attrs == {"result_code": RESULTS[kind]})
+            if subject is not None or kind == "login_success":
+                require(isinstance(subject, str) and str(uuid.UUID(subject)) == subject)
+        else:
             require(isinstance(subject, str) and str(uuid.UUID(subject)) == subject)
+            if kind in LOGIN:
+                peer = attrs.get("peer_id")
+                require(isinstance(peer, str) and str(uuid.UUID(peer)) == peer)
+                require(attrs == {"result_code": LOGIN[kind], "peer_id": peer})
+            else:
+                require(kind in RECOVERY and attrs == {"result_code": RECOVERY[kind]})
     else:
+        require(event["schema_version"] == 1)
         require(kind == "http_request" and subject is None)
         require(attrs.keys() == {"method", "route", "status"})
         require(isinstance(attrs["method"], str) and attrs["method"] in METHODS)

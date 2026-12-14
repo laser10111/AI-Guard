@@ -217,12 +217,13 @@ def test_proxy_log_checkpoint_and_validation(tmp_path):
     assert row["occurred_at"] == "2026-10-12T10:30:01+00:00"
     with log.open("ab") as stream:
         stream.write(canonical(record | {"route": "/login?secret"}).encode()+b"\n")
-    with pytest.raises(ValueError):
-        queue.import_log(log)
+    queue.import_log(log)
+    assert queue.dead_count() == 1
     assert queue.events() == [row]
 
 
 def test_keys_and_trust(tmp_path):
+    tmp_path = tmp_path / "private"
     provision(tmp_path)
     with pytest.raises(FileExistsError):
         provision(tmp_path)

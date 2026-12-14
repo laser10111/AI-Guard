@@ -17,6 +17,9 @@ IGNORE_CASES = (
 PUBLIC_CASES = (".env.example", "requirements.txt", "requirements-dev.txt",
                 "docs/evidence/stage-01/metrics.json", "poc/isolation_forest.py")
 PATTERNS = {
+    "service-token": re.compile(
+        rb"""(?i)(?:["']edge-(?:auth|proxy)-local["']\s*:\s*["']|\bBearer\s+)[a-f0-9]{64}\b"""
+    ),
     "private-key": re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "github-token": re.compile(rb"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
     "aws-key-id": re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),

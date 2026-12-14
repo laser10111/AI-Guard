@@ -73,7 +73,7 @@ def test_one_winner_for_simultaneous_resets(lab):
 def test_recovery_budget_and_unknown_users(lab):
     store, recovery, old, token = lab
     code = recovery.issue(token)
-    for name in ("student", "unknown", "admin", "student", "student"):
+    for name in ("student", "unknown", "admin", "student", "student", "student", "student"):
         assert recovery.reset(name, "invalid", secrets.token_urlsafe(18)) == 401
     assert recovery.reset("student", code, secrets.token_urlsafe(18)) == 429
     assert login(store, "student", old)[0] == 303

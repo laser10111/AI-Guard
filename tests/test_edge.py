@@ -78,7 +78,7 @@ def test_generic_error_no_enumeration(lab):
             assert SESSION_COOKIE not in c.cookies
             assert len(store.events()) == 2
             assert all(e["event_type"] == "login_failure" for e in store.events())
-            assert any(e["subject_id"] is None for e in store.events())
+            assert len({e["subject_id"] for e in store.events() if e["subject_id"]}) == 2
     asyncio.run(scenario())
 
 
@@ -147,7 +147,8 @@ def test_brute_force_budget_and_forwarded_header(lab):
                 assert (await signin(c, "test-user", credential + "x")).status_code == 401
             c.headers["X-Forwarded-For"] = "192.0.2.100"
             assert (await signin(c, "test-user", credential)).status_code == 429
-            assert len(store.events()) == 5
+            assert len(store.events()) == 6
+            assert store.events()[-1]["event_type"] == "login_throttled"
     asyncio.run(scenario())
 
 

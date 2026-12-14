@@ -1,8 +1,8 @@
-# AI Guard — monitoring v0.2.0
+# AI Guard — monitoring v0.2.1
 
 ## Pokaz w oknie na Windows
 
-W kopii Work `F:\workspace\AI-Guard-M2` na gałęzi `stage-03-cloud` kliknij dwukrotnie
+W głównym katalogu repozytorium na gałęzi `stage-03-hardening` lub po integracji na `develop` kliknij dwukrotnie
 **Start-AI-Guard.cmd**. Wymaga Pythona 3.13 z Tk i lokalnej .venv z requirements-dev.txt.
 Korzystaj wyłącznie z losowych danych programu.
 
@@ -47,6 +47,7 @@ W nowej kopii utwórz je poleceniem `py -3.13 -m venv .venv`. W dotychczasowej k
 
 ```powershell
 .\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: pip==26.2.1
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
 ```
@@ -116,8 +117,8 @@ Oczekuj zaliczonych testów i kodu wyjścia 0. Wynik skanowania zależy od aktua
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe scripts/check_foundation.py
-.\.venv\Scripts\python.exe -m ruff check edge poc tests scripts
-.\.venv\Scripts\python.exe -m bandit -r edge poc scripts -ll
+.\.venv\Scripts\python.exe -m ruff check edge cloud telemetry.py storage.py edge_demo.py poc tests scripts
+.\.venv\Scripts\python.exe -m bandit -r edge cloud telemetry.py storage.py edge_demo.py poc scripts -ll
 .\.venv\Scripts\python.exe -m pip_audit --strict
 ```
 

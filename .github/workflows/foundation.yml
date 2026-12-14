@@ -2,7 +2,7 @@ name: Foundation checks
 
 on:
   push:
-    branches: [stage-01-foundation, stage-02-auth, stage-03-cloud, develop, 'agent/**']
+    branches: [main, develop, 'stage-**', 'agent/**']
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
@@ -29,19 +29,22 @@ jobs:
           python-version: '3.13'
       - name: Install verified direct dependencies
         run: |
+          python -m pip install --only-binary=:all: pip==26.2.1
           python -m pip install --only-binary=:all: -r requirements-dev.txt
       - name: Record resolved versions
         run: python -m pip freeze
       - name: Check dependency consistency
         run: python -m pip check
       - name: Lint
-        run: python -m ruff check edge cloud edge_demo.py telemetry.py poc tests scripts
+        run: python -m ruff check edge cloud edge_demo.py telemetry.py storage.py poc tests scripts
       - name: Functional and regression tests
-        run: python -m pytest -q
+        run: |
+          python -m coverage run --source=edge,cloud,edge_demo,telemetry,storage,poc,scripts -m pytest -q
+          python -m coverage report
       - name: Repository hygiene
         run: python scripts/check_foundation.py
       - name: Static security analysis
-        run: python -m bandit -r edge cloud edge_demo.py telemetry.py poc scripts -ll
+        run: python -m bandit -r edge cloud edge_demo.py telemetry.py storage.py poc scripts -ll
       - name: Audit dependencies
         run: python -m pip_audit --strict --progress-spinner off
       - name: Reproduce ML experiment
@@ -101,8 +104,12 @@ jobs:
         run: |
           python -m venv .venv
           $python = (Resolve-Path '.venv/Scripts/python.exe').Path
+          & $python -m pip install --only-binary=:all: pip==26.2.1
+          if ($LASTEXITCODE) { throw 'pip installation failed' }
           & $python -m pip install --only-binary=:all: -r requirements-dev.txt
           if ($LASTEXITCODE) { throw 'Installation failed' }
+          & $python -m pytest -q
+          if ($LASTEXITCODE) { throw 'Windows tests failed' }
           ./scripts/prepare-edge.ps1
           $lab = Join-Path $env:LOCALAPPDATA 'AI-Guard/Edge-v010'
           $cert = Join-Path $lab 'certs/edge-cert.pem'

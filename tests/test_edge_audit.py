@@ -22,11 +22,12 @@ def test_rolling_account_budget_across_boundary(store, monkeypatch):
     now = RATE_SECONDS * 10**9
     monkeypatch.setattr("edge.store.time.time_ns", lambda: now - 1)
     for i in range(5):
-        assert store.reserve_attempt("Test-User", str(i))
+        assert store.reserve_attempt("Test-User", "same")
     monkeypatch.setattr("edge.store.time.time_ns", lambda: now)
-    assert not store.reserve_attempt("test-user", "another")
-    now *= 2
+    assert not store.reserve_attempt("test-user", "same")
     assert store.reserve_attempt("test-user", "another")
+    now *= 2
+    assert store.reserve_attempt("test-user", "same")
 
 
 def test_existing_budget_survives_upgrade(store):
@@ -40,7 +41,7 @@ def test_existing_budget_survives_upgrade(store):
 
 def test_concurrent_reservations_and_peer_and_global_limits(store):
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda i: store.reserve_attempt("member", str(i)), range(12)))
+        results = list(pool.map(lambda i: bool(store.reserve_attempt("member", "same")), range(12)))
     assert sum(results) == 5
     for i in range(10):
         assert store.reserve_attempt(f"member-{i}", "shared")
@@ -94,7 +95,8 @@ def test_atomic_rollback_and_contract(store):
     event, = store.events()
     assert set(event) == {"schema_version", "event_id", "source_id", "source_type",
                           "occurred_at", "event_type", "subject_id", "request_id", "attributes"}
-    assert event["attributes"] == {"result_code": "success"}
+    assert event["attributes"]["result_code"] == "success"
+    assert uuid.UUID(event["attributes"]["peer_id"])
     assert len(json.dumps(event).encode()) <= 2048
     for invalid in [0, 101, True]:
         with pytest.raises(ValueError):
@@ -114,7 +116,8 @@ def test_templates_escape_untrusted_text():
 
 def test_form_read_deadline(monkeypatch):
     class SlowForm:
-        headers = {"content-type": "application/x-www-form-urlencoded"}
+        from starlette.datastructures import Headers
+        headers = Headers({"content-type": "application/x-www-form-urlencoded"})
 
         async def stream(self):
             await asyncio.sleep(1)

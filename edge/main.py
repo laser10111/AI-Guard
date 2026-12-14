@@ -1,6 +1,7 @@
 """Minimal HTTPS-only local authentication application."""
 import asyncio
 import hmac
+import ipaddress
 import secrets
 import sqlite3
 import threading
@@ -40,8 +41,9 @@ async def read_form(request, expected):
 
 
 async def parse_form(request, expected):
-    if request.headers.get("content-type", "").split(";")[0].strip().lower() != \
-            "application/x-www-form-urlencoded":
+    types = request.headers.getlist("content-type")
+    if ("content-encoding" in request.headers or len(types) != 1
+            or types[0].split(";")[0].strip().lower() != "application/x-www-form-urlencoded"):
         raise InvalidForm()
     body = bytearray()
     async for chunk in request.stream():
@@ -73,8 +75,8 @@ def same_origin(request):
     return len(hosts) == 1 and request.headers.getlist("origin") == [f"https://{hosts[0]}"]
 
 
-def login_page(error="", status=200):
-    csrf = secrets.token_urlsafe(32)
+def login_page(error="", status=200, csrf=None):
+    csrf = csrf if valid_token(csrf) else secrets.token_urlsafe(32)
     response = HTMLResponse(TEMPLATES.get_template("login.html").render(csrf=csrf, error=error),
                             status_code=status)
     set_cookie(response, CSRF_COOKIE, csrf, 600)
@@ -89,7 +91,7 @@ def logout_csrf(token):
     return digest("logout:" + token)
 
 
-def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
+def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_proxy=False):
     store = Store(db_path)
     auth_slots = threading.BoundedSemaphore(2)
     app = FastAPI(title="AI Guard Edge", docs_url=None, redoc_url=None, openapi_url=None)
@@ -99,6 +101,17 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
     @app.middleware("http")
     async def transport_and_headers(request, call_next):
         request.state.request_id = str(uuid.uuid4())
+        request.state.peer = request.client.host if request.client else "unknown"
+        if behind_proxy:
+            # Only enabled by the mTLS listener. Never consume a forwarded chain.
+            peers = request.headers.getlist("x-real-ip")
+            if (request.state.peer != "127.0.0.1" or len(peers) != 1 or
+                    request.headers.getlist("host") not in (["localhost:8444"], ["127.0.0.1:8444"])):
+                return PlainTextResponse("Invalid gateway", status_code=400)
+            try:
+                request.state.peer = str(ipaddress.ip_address(peers[0]))
+            except ValueError:
+                return PlainTextResponse("Invalid peer", status_code=400)
         if request.scope["scheme"] != "https":
             response = PlainTextResponse("HTTPS required", status_code=400)
         else:
@@ -126,8 +139,8 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
         return PlainTextResponse("Invalid form", status_code=400)
 
     @app.get("/login")
-    async def show_login():
-        return login_page()
+    async def show_login(request: Request):
+        return login_page(csrf=request.cookies.get(CSRF_COOKIE))
 
     def authenticate_limited(username, password, peer, request_id, previous):
         if not auth_slots.acquire(blocking=False):
@@ -139,7 +152,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
 
     @app.post("/login")
     async def login(request: Request):
-        if not same_origin(request):
+        if not same_origin(request) or not valid_token(request.cookies.get(CSRF_COOKIE)):
             return PlainTextResponse("Forbidden", status_code=403)
         form = await read_form(request, ("username", "password", "csrf"))
         if not csrf_matches(form["csrf"], request.cookies.get(CSRF_COOKIE)):
@@ -151,7 +164,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost")):
         password = form["password"]
         if not 1 <= len(password) <= 128 or len(password.encode("utf-8")) > 512:
             raise InvalidForm()
-        peer = request.client.host if request.client else "unknown"
+        peer = request.state.peer
         status, token = await run_in_threadpool(
             authenticate_limited, username, password, peer, request.state.request_id,
             request.cookies.get(SESSION_COOKIE))

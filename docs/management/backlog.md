@@ -84,6 +84,18 @@ Gałąź: `stage-03-cloud`
 [Weryfikacja AG-026–034](../evidence/stage-03/verification.md) obejmuje pokaz lokalny i TLS z Nginx na Linuxie.
 Połączenie sieciowe na Windows Work pozostaje ograniczone przez błąd weryfikacji certyfikatu.
 
+## Etap 3.1 – wzmocnienie monitoringu v0.2.1
+
+Gałąź `stage-03-hardening`, baza 76a89f9. Zakres przed detekcją.
+
+| ID | Zadanie | Priorytet | Status |
+|---|---|---|---|
+| AG-078 | Izolacja klienta za proxy i budżety prób | P0 | IN PROGRESS |
+| AG-079 | Kwarantanna, ponowienia i rotacja logu | P0 | IN PROGRESS |
+| AG-080 | Kontrakt telemetrii przed detekcją | P0 | IN PROGRESS |
+| AG-081 | Trwałość, konfiguracja, regresja, weryfikacja CI | P1 | IN PROGRESS |
+| AG-082 | Weryfikacja założeń i protokół przyszłego eksperymentu | P1 | IN PROGRESS |
+
 ## 5. Etap 4 – Klasyczna detekcja zagrożeń
 
 Gałąź: `stage-04-detection`
