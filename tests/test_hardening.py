@@ -14,6 +14,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from cloud.__main__ import export
 from cloud.main import Ledger, create_collector
 from edge.export import flush
 from edge.main import create_app
@@ -221,6 +222,8 @@ def test_stop_preserves_unconfirmed(lab, code, tries):
         assert run_flush(lab, httpx.MockTransport(respond), diagnostics=details)[PROXY] is None
     assert len(calls) == tries and details[PROXY]["error"] == f"http_{code}"
     assert proxy.pending_count() == 1 and not proxy.dead_count()
+    with closing(ProxyQueue(proxy.path).connect()) as db:
+        assert db.execute("SELECT count FROM diagnostics WHERE name=?", (f"http_{code}",)).fetchone() == (1,)
 
 
 def log_line():
@@ -267,6 +270,110 @@ def test_concurrent_distinct_writes_and_chronology(lab):
     assert rows[0][0] == now.isoformat()
 
 
+def test_write_failure_after_delivery(lab):
+    _, proxy, app, _ = lab
+    proxy.record(uid(), "POST", "/login", 429)
+    with patch.object(proxy, "acknowledge", side_effect=sqlite3.OperationalError):
+        assert run_flush(lab)[PROXY] is None
+    assert proxy.pending_count() == 1
+    assert run_flush(lab)[PROXY] == 1
+    assert app.state.ledger.summary()[0] == {"http_request": 1}
+
+
+def test_proxy_capacity_and_concurrent_ack(lab, tmp_path):
+    proxy = lab[1]
+    with closing(proxy.connect()) as db, db:
+        db.executemany("INSERT INTO pending VALUES (?,?)", ((str(i), "{}") for i in range(10000)))
+    with pytest.raises(ValueError):
+        proxy.record(uid(), "GET", "/", 200)
+    log = tmp_path/"access.log"
+    log.write_bytes(log_line())
+    assert proxy.import_log(log)
+    with closing(proxy.connect()) as db, db:
+        assert db.execute("SELECT offset FROM cursor").fetchone()[0] == 0
+        db.execute("DELETE FROM pending")
+    proxy.import_log(log)
+    original = proxy.events()
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        ack = pool.submit(proxy.acknowledge, original)
+        list(pool.map(lambda _: proxy.record(uid(), "GET", "/", 200), range(30)))
+        ack.result()
+    assert proxy.pending_count() == 30 and proxy.dropped == 0
+
+
+def test_cli_export_and_watch(tmp_path, lab):
+    _, _, app, keys = lab
+    with pytest.raises(SystemExit, match="Missing Edge"):
+        asyncio.run(export(tmp_path, keys))
+    (tmp_path/"runtime").mkdir(mode=0o700)
+    auth = Store(tmp_path/"runtime/edge/edge.sqlite3")
+    with auth.connect() as db:
+        auth.emit(db, "login_failure", uid(), uid(), "lab")
+    log = tmp_path/"runtime/access.log"
+    log.write_bytes(b"".join(log_line() for _ in range(250)))
+
+    def local_client(_cert):
+        return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), trust_env=False)
+
+    with patch("cloud.__main__.https_client", local_client):
+        asyncio.run(export(tmp_path, keys))
+        assert app.state.ledger.summary()[0] == {"login_failure": 1, "http_request": 250}
+        with patch("cloud.__main__.asyncio.sleep", side_effect=InterruptedError) as pause:
+            with pytest.raises(InterruptedError):
+                asyncio.run(export(tmp_path, keys, periodic=True))
+            pause.assert_awaited_once_with(5)
+        with auth.connect() as db:
+            auth.emit(db, "login_failure", uid(), uid(), "lab")
+        with patch.object(ProxyQueue, "import_log", side_effect=OSError), pytest.raises(SystemExit):
+            asyncio.run(export(tmp_path, keys))
+        assert not auth.events()
+        with auth.connect() as db:
+            auth.emit(db, "login_failure", uid(), uid(), "lab")
+        with pytest.raises(SystemExit):
+            asyncio.run(export(tmp_path, keys | {AUTH: secrets.token_hex(32)}))
+        assert len(auth.events()) == 1
+
+
+def test_cloud_header_and_timeout(lab, monkeypatch):
+    _, _, app, keys = lab
+    timeout = asyncio.timeout
+
+    async def slow():
+        await asyncio.sleep(.2)
+        yield b"[]"
+
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url="https://localhost") as c:
+            headers = {"Content-Type": "application/json", "Authorization": "Bearer "+keys[AUTH]}
+            assert (await c.post("/v1/events", headers=headers | {"Host": "invalid"})).status_code == 400
+            assert (await c.post("/v1/events", headers=[(b"authorization", bytes([255]))])).status_code == 401
+            result = await c.post("/v1/events", headers=headers | {"Content-Encoding": "gzip"})
+            assert result.status_code == 415
+            assert result.headers["X-Content-Type-Options"] == "nosniff"
+            monkeypatch.setattr("cloud.main.asyncio.timeout", lambda _: timeout(.01))
+            assert (await c.post("/v1/events", headers=headers, content=slow())).status_code == 408
+    asyncio.run(scenario())
+
+
+def test_legacy_migration_and_rename(tmp_path):
+    path = tmp_path/"legacy.db"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("CREATE TABLE outbox(event_id,occurred_at,event_type,subject_id,request_id,result_code)")
+        db.execute("INSERT INTO outbox VALUES (?,?,?,?,?,?)",
+                   (uid(), datetime.now(timezone.utc).isoformat(), "login_failure", None, uid(),
+                    "invalid_credentials"))
+    path.chmod(0o600)
+    store = Store(path)
+    assert store.events()[0]["schema_version"] == 1
+    pw = secrets.token_hex(16)
+    store.create_user("test-old", pw, "user")
+    _, token = store.authenticate("test-old", pw, "peer", uid())
+    with store.connect() as db:
+        db.execute("UPDATE users SET username='test-new'")
+    assert store.session_user(token) is None
+
+
 def test_scanner():
     sample = secrets.token_hex(32).encode()
     for prefix in (b"Bearer ", b'"edge-auth-local": "', b'"edge-proxy-local":"'):
@@ -284,4 +391,10 @@ def test_private_modes(lab):
         with pytest.raises(PermissionError):
             Store(folder / "bad.db")
     else:
-        assert os.name == "nt" and lab[0].path.is_file()
+        from cloud.__main__ import check_lab
+        private = lab[0].path.parent / "windows-acl"
+        check_lab(private)
+        Store(private / "edge.db")
+        ProxyQueue(private / "proxy.db")
+        Ledger(private / "cloud.db")
+        check_lab(private)

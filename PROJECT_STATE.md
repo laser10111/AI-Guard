@@ -1,3 +1,21 @@
+# AI Guard — etap 3.1 WSTRZYMANY na prośbę autora, 14.12.2026
+
+Punkt wznowienia w F:\workspace\AI-Guard-M2 na gałęzi stage-03-hardening od develop 76a89f9 (v0.2.0).
+Security Gate OTWARTY. AG-078–082 IN PROGRESS. Bez integracji i bez etapu 4.
+Commit 5a56c87 jest na GitHubie. [CI Linux i Windows](https://github.com/laser10111/AI-Guard/actions/runs/49343271511) PASS, w tym Nginx i mTLS na Linuxie.
+Windows lokalnie 76 testów i 18 podprzypadków PASS, coverage 85% instrukcji dla tej rewizji.
+W punkcie zapisu dodano kontrolę pliku tokenów, trwałą diagnostykę błędów eksportu i dodatkowe testy. Po dodatkach na Windows lokalnie 81 testów i 18 podprzypadków PASS w 33,59 s, coverage 87% (1698 instrukcji, 228 niepokrytych). CI dla punktu zapisu do weryfikacji.
+
+## Wznowienie
+
+1. Przeczytaj AGENTS.md. Porównaj stan lokalny i origin/stage-03-hardening, sprawdź CI dla najnowszego SHA. Zachowaj lokalne zmiany. Sprawdź pełną regresję w .venv Python 3.13, coverage dla edge,cloud,edge_demo,telemetry,storage,poc,scripts, Ruff, Bandit, pip-audit i scripts/check_foundation.py. Sprawdź też log integracji Linux. Lokalny Docker i Nginx niedostępne, E11 Windows 9443 pozostaje ograniczeniem.
+2. Dokończ rejestr i dowody w docs/security/audits/stage-03-hardening.md oraz docs/evidence/stage-03-hardening/verification.md. Nie powtarzaj pełnego audytu. Źródła Untitled.docx AUD01–11, audyt_ai_guard.md AUD01–07, zrzuty i rozmowa. Nie przypisuj autorstwa niepodpisanym materiałom bez potwierdzenia. Zweryfikuj i policz unikalne ustalenia oraz statusy.
+3. Na bazie odtworzono sześć poprawnych prób dających 5 × 303 i 429, odmowę z innego adresu, tylko pięć zdarzeń i zatrzymanie eksportu pięciu wpisów przez pierwszy starszy niż 24 h. Poprawki obejmują mTLS bramy, limity pary konto–klient, klienta i instancji, zwrot po sukcesie, F05 v2 z pseudonimami, odzyskiwanie, DLQ, dzielenie paczek, retry, watch, rotację logów, SQLite, GUI i CI. Powiąż z tests/test_hardening.py. Ograniczenia obejmują wspólny NAT, limit globalny, retencję DLQ, rotację sekretów i pełną izolację etapu 7.
+4. Uzupełnij plan ML etapu 5 bez modyfikacji PoC. Historyczny test 600 okien, 120 ataków, noc 0 TP i 42 z 62 FP, spraying 40 okien z 139 porażkami na 619 prób. Zaplanuj niezależny test, kalibrację osobno, realistyczne klasy w każdej porze i sygnały obserwowalne po limitowaniu.
+5. Uzupełnij dokumentację architektury, STRIDE, ryzyk, zabezpieczeń, usterek, testów, backlogu i harmonogramu (prezentacja 16.01.2027). Dopiero po ponownej weryfikacji i Gate rozważ PR do develop. Nie zmieniaj main.
+
+## Historia poprzedniego etapu
+
 # AI Guard — monitoring v0.2.0, 13.12.2026
 
 Etap 3 na `stage-03-cloud`, kod `15d98db`. [Audyt](docs/security/audits/stage-03.md)

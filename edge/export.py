@@ -100,6 +100,11 @@ async def flush(client, store, proxy, tokens, *, batches=10, diagnostics=None):
             report["error"] = str(exc)
         except (ValueError, sqlite3.Error, RecursionError, OverflowError, OSError):
             report["error"] = "local_storage_or_contract"
+        if "error" in report:
+            try:
+                await asyncio.to_thread(queue.record_error, report["error"])
+            except (sqlite3.Error, OSError):
+                report["counter_unavailable"] = True
         counts[source] = None if "error" in report else report["confirmed"]
         if diagnostics is not None:
             diagnostics[source] = report

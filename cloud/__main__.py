@@ -79,7 +79,9 @@ def main():
     check_lab(lab)
     storage.private_dir(lab / "secrets")
     storage.private_dir(lab / "runtime")
-    tokens = json.loads((lab / "secrets/sources.json").read_text(encoding="ascii"))
+    key_file = lab / "secrets/sources.json"
+    storage.private_file(key_file, existing=True)
+    tokens = json.loads(key_file.read_text(encoding="ascii"))
     if args.command in ("export", "watch"):
         asyncio.run(export(lab, tokens, periodic=args.command == "watch"))
         return

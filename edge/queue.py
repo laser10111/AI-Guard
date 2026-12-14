@@ -35,6 +35,10 @@ class Outbox:
     def _open(self):
         return storage.connect(self.path)
 
+    def record_error(self, reason):
+        with closing(self._open()) as db, db:
+            count(db, reason)
+
     def dead_count(self):
         with closing(self._open()) as db:
             return db.execute("SELECT count(*) FROM dead_letter").fetchone()[0]

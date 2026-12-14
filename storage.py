@@ -12,11 +12,12 @@ def private_dir(path):
         raise PermissionError("Use a private laboratory directory")
 
 
-def private_file(path):
+def private_file(path, *, existing=False):
     private_dir(path.parent)
     if path.is_symlink():
         raise PermissionError("Unexpected symbolic link")
-    fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    flags = os.O_RDONLY if existing else os.O_CREAT | os.O_RDWR
+    fd = os.open(path, flags | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
         info = os.fstat(fd)
         if info.st_nlink != 1 or (os.name == "posix" and
