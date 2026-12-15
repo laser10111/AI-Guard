@@ -40,3 +40,7 @@ C04 to edge/export.py i edge/proxy.py. C06 i C07 działają w cloud/main.py.
 W laboratorium jeden Nginx realizuje C01 oraz część C05 odpowiedzialną za odbiór.
 Port 9443 prowadzi do kolektora na 9445. Obie usługi wewnętrzne wymagają certyfikatu bramy.
 C04 korzysta ze wspólnej obsługi kolejki w edge/queue.py. C10 pozostaje w planie. HTTPX 0.28.1 przeniesiono z zależności testowych do wykonawczych.
+
+## Etap 4 · AG-035–038
+
+C08 działa w `cloud/detection.py`. C07 przechowuje `events`, indeksowane dane wejściowe `login_signals` oraz `alerts`. C06 wywołuje reguły po sprawdzeniu spójności paczki. `Ledger.recent_alerts` zwraca do czterech par kod reguły i czas zdarzenia. Wybiera ostatnie według czasu detekcji, w razie remisu najpierw wyższy priorytet. Widok w `edge_demo.py` jest dostępny po autoryzacji administratora w pokazie. C09 i C10 pozostają odpowiednio w etapach 5 i 6.

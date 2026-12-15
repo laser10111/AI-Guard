@@ -53,3 +53,14 @@ Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozo
 | I | Ujawnienie loginu, adresu lub kodu | HMAC i zamknięty kontrakt, uprawnienia plików. Powiązania w ramach instancji pozostają możliwe. |
 | D | Blokada innych kont, wadliwa paczka, powolny klient | Budżety, timeouty, podział odrzuceń i ponowienia. Pozostają wspólny NAT, zasoby dysku i globalna odmowa przy zapełnieniu. |
 | E | Stara sesja po zmianie tożsamości | Sprawdzenie przed zatwierdzeniem i unieważnienie po zmianie loginu, roli albo hasła. GUI wyłącznie do pokazu. |
+
+## STRIDE · etap 4
+
+| Typ | Ryzyko | Odpowiedź |
+|---|---|---|
+| S | Podszycie się pod wiele osób | Tożsamość usługi i pseudonim klienta z F05. NAT nadal może łączyć kilka osób. |
+| T | Wstrzyknięcie treści alarmu albo powtórka | Zamknięte typy, UUID, unikalność i stałe etykiety interfejsu. |
+| R | Brak uzasadnienia sygnału | Wersja reguł, ID dowodów i czasy. Brak niezależnego archiwum. |
+| I | Ujawnienie celu lub loginu | Brak odczytu z sieci, w oknie wyłącznie nazwa, czas UTC i opis progu. |
+| D | Powielanie alarmów i koszt zapisów | Indeks zakresu czasu, ograniczone listy dowodów, wyciszenie dla tego samego zakresu. Chronić rozmiar bazy. |
+| E | Dostęp po ustaniu sesji | Kontrola sesji i roli przed każdym odczytem, usunięcie listy po wylogowaniu. Alert nie nadaje uprawnień. |

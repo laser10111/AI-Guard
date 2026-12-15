@@ -62,3 +62,7 @@ klienta. Token rozróżnia źródła w kolektorze. Posiadacz katalogu laboratory
 czytać także klucze bramy. Separacja procesów według tożsamości pozostaje w AG-084.
 TB04/TB06. Okno jest jednym procesem z syntetycznymi kontami i aktywną kontrolą roli.
 Nie izoluje operatora systemu ani użytkownika z możliwością wybrania demonstracyjnej zakładki admina.
+
+## TB05 · etap 4
+
+Źródło uprawnione do wysyłania telemetrii nie uzyskuje prawa odczytu alertów. Kolektor sam wybiera regułę, priorytet i ID alertu. Proxy nie może wskazać docelowego konta. Podgląd administratora korzysta z lokalnej bazy wyłącznie w trybie demonstracyjnym. Ochrona komputera i bazy nadal należy do granicy zaufania. Posiadacz klucza źródła może dostarczyć fałszywe, poprawnie sformatowane sygnały.

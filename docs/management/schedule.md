@@ -66,3 +66,7 @@ Etap 4 oczekuje na decyzję autora.
 ## Aktualizacja 15.12.2026
 
 14–15.12.2026 · etap 3.1 v0.2.1 między monitoringiem a detekcją. Zakres AG-078–082 obejmuje poprawki, retest i protokół przyszłej oceny ML. Prezentacja etapów 4–5 przypada 16.01.2027 według autora. Proponowane punkty kontroli po osobnej decyzji o starcie to scenariusze i wyniki reguł do 29.12, zamrożenie eksperymentu do 07.01, niezależna ocena i próba prezentacji do 14.01. Daty robocze nie zmieniają terminów prowadzącego. AG-083–085 zaplanowano na etap 7 przed stałym uruchomieniem.
+
+## Etap 4 · 15.12.2026
+
+Rozpoczęto AG-035–040 od develop dfad51b. Wersja v0.3.0 obejmuje reguły, zapis i lokalny pokaz alertów, testy oraz audyt. Prezentacja etapów 4–5 przypada 16.01.2027. Odrębna decyzja autora uruchomi etap 5.

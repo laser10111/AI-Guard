@@ -48,3 +48,12 @@ Poniższe wpisy aktualizują ocenę etapu 3 dla laboratoryjnego MVP. Właścicie
 | Zależności i wzrost historii H32–33 | 2 × 1 | CI i jawne wersje. AG-085 obejmuje hashe i kontrolę czasu skanowania. |
 | Stronnicze dane PoC H37–40 | 2 × 2 | Wyniki historyczne, nowy protokół AG-082 przed etapem 5. |
 | E11 Windows Work | 2 × 2 | Lokalny HTTPS nadal BLOCKED na podstawie wcześniejszej próby. Pokaz ASGI i osobne testy CI. |
+
+## Ocena etapu 4
+
+| Ryzyko resztkowe | P × W | Właściciel i decyzja |
+|---|---|---|
+| Wspólny NAT lub praca na nocnej zmianie zawyża liczbę sygnałów | 2 × 2 | Autor, etapy 5 i 7. Brak automatycznej blokady, kalibracja na osobnych danych. |
+| Ciche lub rozproszone anomalie nie przekraczają progu | 2 × 2 | Autor, etap 5. Zmierzyć Recall z uwzględnieniem braków telemetrii. |
+| Wysoki napływ z jednego klienta wydłuża transakcję i zwiększa bazę | 2 × 2 | Autor, AG-083–084. Limity wejścia i indeksy, retencja i pomiary przed trwałym wdrożeniem. |
+| Wiele sygnałów w jednym incydencie | 2 × 1 | Autor, etap 6. Wyciszenie na regułę i zakres, widok nie określa liczby napastników. |

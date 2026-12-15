@@ -104,12 +104,14 @@ Gałąź: `stage-04-detection`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-035 | Detekcja wielokrotnych nieudanych logowań | P0 | IN PROGRESS |
-| AG-036 | Detekcja nietypowych godzin logowania | P0 | IN PROGRESS |
-| AG-037 | Detekcja nietypowej częstotliwości logowań | P0 | IN PROGRESS |
-| AG-038 | Generowanie alertów | P0 | IN PROGRESS |
-| AG-039 | Testy reguł detekcji | P0 | IN PROGRESS |
-| AG-040 | Audyt, poprawki i retest | P0 | IN PROGRESS |
+| AG-035 | Detekcja wielokrotnych nieudanych logowań | P0 | DONE |
+| AG-036 | Detekcja nietypowych godzin logowania | P0 | DONE |
+| AG-037 | Detekcja nietypowej częstotliwości logowań | P0 | DONE |
+| AG-038 | Generowanie alertów | P0 | DONE |
+| AG-039 | Testy reguł detekcji | P0 | DONE |
+| AG-040 | Audyt, poprawki i retest | P0 | DONE |
+
+[Audyt AG-040](../security/audits/stage-04.md) · [Wyniki AG-039 i pokaz](../evidence/stage-04/verification.md). Wdrożono reguły bez automatycznych blokad.
 
 ## 6. Etap 5 – Machine Learning
 
@@ -157,7 +159,7 @@ Gałąź: `stage-07-devsecops`
 | AG-064 | Automatyzacja SAST i SCA | P0 | TODO |
 | AG-065 | Skanowanie obrazów kontenerów | P0 | TODO |
 | AG-066 | Audyt, poprawki i retest | P0 | TODO |
-| AG-083 | Retencja logów, Cloud i DLQ, alarm pojemności i luk rotacji, odtwarzanie i ochrona integralności archiwum | P1 | TODO |
+| AG-083 | Retencja logów, sygnałów, alertów, Cloud i DLQ, alarm pojemności i luk rotacji, odtwarzanie i ochrona integralności archiwum | P1 | TODO |
 | AG-084 | Oddzielne tożsamości usług i klucze, rotacja, test NAT, zegara, blokad SQLite oraz limitów wielu procesów | P1 | TODO |
 | AG-085 | Zależności z hashami dla obu systemów, audyt wersji przechodnich oraz porównanie skanowania wsadowego historii | P1 | TODO |
 

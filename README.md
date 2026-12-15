@@ -1,8 +1,8 @@
-# AI Guard — monitoring v0.2.1
+# AI Guard — detekcja logowań v0.3.0
 
 ## Pokaz w oknie na Windows
 
-W głównym katalogu repozytorium na gałęzi `stage-03-hardening` lub po integracji na `develop` kliknij dwukrotnie
+W głównym katalogu repozytorium na gałęzi `stage-04-detection` lub po integracji na `develop` kliknij dwukrotnie
 **Start-AI-Guard.cmd**. Wymaga Pythona 3.13 z Tk i lokalnej .venv z requirements-dev.txt.
 Korzystaj wyłącznie z losowych danych programu.
 
@@ -17,8 +17,17 @@ Korzystaj wyłącznie z losowych danych programu.
 
 Okno wywołuje FastAPI wewnątrz procesu. Nie potrzebuje Internetu ani certyfikatów.
 Wariant sieciowy testuje Nginx i osobne usługi przez HTTPS w laboratorium Linux.
-[Odtworzenie i dowody](docs/evidence/stage-03-hardening/verification.md) · [Audyt](docs/security/audits/stage-03-hardening.md).
-Reguły, zintegrowane ML i alerty pozostają w planie.
+[Odtworzenie i dowody](docs/evidence/stage-04/verification.md) · [Audyt](docs/security/audits/stage-04.md).
+Reguły działają w Cloud. Integracja ML i osobny panel są zaplanowane na później.
+
+## Pokaz alertu dla jednego konta
+
+1. Uruchom świeżą instancję okna. Wybierz **Użytkownik**. W ciągu pięciu minut wykonaj pięć prób z celowo błędnym fikcyjnym hasłem. Pole hasła jest czyszczone po każdej próbie.
+2. Przełącz na **Administrator** i użyj danych wstawionych przez program. Kliknij **Monitoring Cloud → Alerty**.
+3. Wskaż **Jedno konto** i godzinę UTC. Pięć błędów dotyczyło jednego celu u tego samego klienta. Między 00 a 06 UTC może pojawić się też **Nocna seria**.
+4. Kliknij **Logowania**, aby pokazać wyniki. Każda próba ma też ślad HTTP. Tych dwóch zapisów nie sumujemy. Po wylogowaniu lista znika.
+
+Alert oznacza sytuację do sprawdzenia. Za ograniczenie prób odpowiada Edge. [Scenariusz incydentu i retest](docs/evidence/stage-04/verification.md).
 
 ## Osobny serwer Edge z etapu 2
 
@@ -29,7 +38,7 @@ pozostają w lokalnej bazie SQLite. Do demonstracji używaj tylko fikcyjnych dan
 ## Pierwsze uruchomienie na Windows
 
 Wymagania obejmują Python 3.13, OpenSSL z obsługą `-addext`, Git oraz dostęp do PyPI.
-Otwórz PowerShell w dedykowanej kopii repozytorium na gałęzi `stage-03-hardening`
+Otwórz PowerShell w dedykowanej kopii repozytorium na gałęzi `stage-04-detection`
 lub po integracji na `develop`. Zwykła sesja użytkownika wystarcza.
 W Work kopia ma ścieżkę `F:\workspace\AI-Guard-M2`. Na innym komputerze wpisz ścieżkę własnej kopii. Poniższe polecenia
 wykonuj kolejno w tym samym oknie. Zatrzymaj się przy błędzie.

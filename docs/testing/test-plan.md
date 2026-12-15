@@ -48,3 +48,14 @@ Autor uruchamia testy na fikcyjnych danych. Przed integracją zachowuje identyfi
 ## Etap 3.1 · AG-078–082
 
 Sprawdzić dostępność po sukcesach i błędach z różnych źródeł, brak podszycia przez nagłówki, odrzucenia przed Edge, walidację, telemetrię resetu i brak danych jawnych. Oczekujemy rozróżnienia błędu i ograniczenia, izolacji starego lub uszkodzonego rekordu i zachowania wszystkiego bez wiarygodnego ACK. Po restarcie mają pozostać kwarantanna i liczniki. Równolegle zapisać 20 × 50 wpisów przy odczycie podsumowań i skontrolować każdy skrót odpowiedzi. Wykonać testy GUI i ACL Windows, TLS z Nginx Linux, kontrole statyczne, zależności, pełną regresję oraz reprodukcję PoC. [Macierz ustaleń](../security/audits/stage-03-hardening.md) i [wyniki](../evidence/stage-03-hardening/verification.md).
+
+## Etap 4 · T-DET
+
+| ID | Próba kontrolowana | Warunek zaliczenia |
+|---|---|---|
+| 01 | Tuż pod i na każdym z czterech progów | Brak przedwczesnego alertu. Poprawny kod, priorytet, czas i identyfikatory dowodów po osiągnięciu progu. |
+| 02 | Nieuporządkowane dostawy i granice UTC | 299,999999 s w oknie, 300 s już poza nim. Godzina 06 nie jest nocą. |
+| 03 | Wielu klientów, wiele kont i 429 | Osobne zakresy, wykluczenie HTTP, v1 oraz resetu. Blokada wliczona tylko do natężenia. |
+| 04 | Równoległość, restart, migracja, duża seria | Brak ponownego naliczania. Po 300 s można zgłosić nowy incydent. |
+| 05 | Błąd zapisu alertu, konflikt, kontrola danych | Wycofanie paczki, prawidłowe rozróżnienie 409 i 503, brak tekstu z wejścia w alertach. |
+| 06 | GUI Windows i TLS Linux | Widok po autoryzacji, zamknięcie przy utracie roli lub sesji, potwierdzony eksport serii po HTTPS. |
