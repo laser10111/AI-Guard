@@ -429,3 +429,34 @@ def test_late_success_preserves_new_reservation(lab):
         assert store.authenticate("member", "synthetic", "peer", uid())[0] == 303
     with store.connect() as db:
         assert db.execute("SELECT count(*) FROM attempts").fetchone()[0] == 1
+
+
+def test_concurrent_batch_acknowledgements(lab):
+    _, _, app, keys = lab
+    ledger = app.state.ledger
+
+    async def write(client):
+        events = [
+            {"event_id": uid(), "request_id": uid(), "schema_version": 2,
+             "source_id": AUTH, "source_type": "edge_auth", "event_type": "login_failure",
+             "subject_id": uid(), "occurred_at": datetime.now(timezone.utc).isoformat(),
+             "attributes": {"result_code": "invalid_credentials", "peer_id": uid()}}
+            for _ in range(50)
+        ]
+        response = await client.post("/v1/events", json=events,
+                                     headers={"Authorization": "Bearer " + keys[AUTH]})
+        assert response.status_code == 204
+        assert response.headers["x-batch-sha256"] == hashlib.sha256(response.request.content).hexdigest()
+
+    async def read():
+        for _ in range(20):
+            totals, _ = await asyncio.to_thread(ledger.summary)
+            assert totals.get("login_failure", 0) % 50 == 0
+
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url="https://127.0.0.1:9443", trust_env=False) as client:
+            await asyncio.gather(read(), *(write(client) for _ in range(20)))
+
+    asyncio.run(scenario())
+    assert ledger.summary()[0] == {"login_failure": 1000}

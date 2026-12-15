@@ -108,6 +108,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'pip installation failed' }
           & $python -m pip install --only-binary=:all: -r requirements-dev.txt
           if ($LASTEXITCODE) { throw 'Installation failed' }
+          & $python -m pip check
+          if ($LASTEXITCODE) { throw 'Windows dependency check failed' }
+          & $python -m pip freeze
+          if ($LASTEXITCODE) { throw 'Windows dependency inventory failed' }
+          & $python -m pip_audit --strict --progress-spinner off
+          if ($LASTEXITCODE) { throw 'Windows dependency audit failed' }
           & $python -m pytest -q
           if ($LASTEXITCODE) { throw 'Windows tests failed' }
           ./scripts/prepare-edge.ps1
