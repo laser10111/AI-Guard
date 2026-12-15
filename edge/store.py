@@ -166,8 +166,9 @@ class Store(Outbox):
                     or counts[1] + previous.get("peer", 0) >= 10
                     or counts[2] + previous.get("account", 0) >= 5):
                 return False
-            return db.execute("INSERT INTO attempts VALUES (?, ?, ?)",
-                              (now, account, address)).lastrowid
+            rowid = db.execute("INSERT INTO attempts VALUES (?, ?, ?)",
+                               (now, account, address)).lastrowid
+            return rowid, now, account, address
 
     def authenticate(self, username, password, peer, request_id, previous=None):
         username = normalize_username(username)
@@ -192,7 +193,9 @@ class Store(Outbox):
             db.execute("BEGIN IMMEDIATE")
             now = int(time.time())
             if success:
-                db.execute("DELETE FROM attempts WHERE rowid=?", (reservation,))
+                # A paused worker can outlive the window. SQLite may reuse a rowid.
+                db.execute("""DELETE FROM attempts WHERE rowid=? AND attempted_at=?
+                              AND account_hash=? AND peer_hash=?""", reservation)
                 if not db.execute(
                     "SELECT 1 FROM users WHERE id=? AND password_hash=? AND role=? AND username=?",
                     (user["id"], stored_hash, user["role"], username)

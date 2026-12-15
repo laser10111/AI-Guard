@@ -398,3 +398,34 @@ def test_private_modes(lab):
         ProxyQueue(private / "proxy.db")
         Ledger(private / "cloud.db")
         check_lab(private)
+
+
+def test_invalid_sqlite_text_isolated(lab):
+    store, proxy, *_ = lab
+    with store.connect() as db:
+        for _ in range(2):
+            store.emit(db, "login_failure", uid(), uid(), "peer")
+        db.execute("UPDATE outbox SET event_type=CAST(x'ff' AS TEXT) WHERE rowid=1")
+    with closing(proxy.connect()) as db, db:
+        db.execute("INSERT INTO pending VALUES ('bad',CAST(x'ff' AS TEXT))")
+    proxy.record(uid(), "POST", "/login", 401)
+    assert run_flush(lab) == {AUTH: 1, PROXY: 1}
+    for queue in (store, proxy):
+        assert queue.dead_count() == 1 and queue.pending_count() == 0
+
+
+def test_late_success_preserves_new_reservation(lab):
+    store = lab[0]
+    store.create_user("member", secrets.token_hex(16), "user")
+
+    def late_result(*args):
+        # Simulate the original reservation aging out during verification.
+        with patch("edge.store.time.time_ns", return_value=302_000_000_000):
+            assert store.reserve_attempt("another", "peer")
+        return True
+
+    with patch("edge.store.time.time_ns", return_value=1_000_000_000), patch.object(
+            type(HASHER), "verify", side_effect=late_result):
+        assert store.authenticate("member", "synthetic", "peer", uid())[0] == 303
+    with store.connect() as db:
+        assert db.execute("SELECT count(*) FROM attempts").fetchone()[0] == 1

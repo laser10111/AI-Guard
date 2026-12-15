@@ -31,6 +31,14 @@ def quarantine(db, reason, raw, *, position=None, retain=True):
     count(db, reason)
 
 
+def decode_queue_text(raw):
+    # Preserve malformed TEXT as bytes so validation can isolate just that row.
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw
+
+
 class Outbox:
     def _open(self):
         return storage.connect(self.path)
@@ -66,6 +74,7 @@ class Outbox:
         with closing(self._open()) as db, db:
             if isolate:
                 db.execute("BEGIN IMMEDIATE")
+            db.text_factory = decode_queue_text
             rows = db.execute(self.select_batch, (limit,)).fetchall()
             for rowid, *row in rows:
                 try:
