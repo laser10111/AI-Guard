@@ -59,3 +59,7 @@ Sprawdzić dostępność po sukcesach i błędach z różnych źródeł, brak po
 | 04 | Równoległość, restart, migracja, duża seria | Brak ponownego naliczania. Po 300 s można zgłosić nowy incydent. |
 | 05 | Błąd zapisu alertu, konflikt, kontrola danych | Wycofanie paczki, prawidłowe rozróżnienie 409 i 503, brak tekstu z wejścia w alertach. |
 | 06 | GUI Windows i TLS Linux | Widok po autoryzacji, zamknięcie przy utracie roli lub sesji, potwierdzony eksport serii po HTTPS. |
+
+## T-ML · etap 5
+
+Weryfikować rozdzielenie okresów i cech, odtwarzalność, wyniki Edge oraz F05, duplikaty, kwarantannę, opóźnienie, zgodność z detekcją Cloud i koszt alarmów. Sprawdzić odmowę treningu na oznaczonych incydentach, zgodność protokołu i wykrycie zmiany wyników. [Kryteria i odtworzenie](../evidence/stage-05/verification.md).

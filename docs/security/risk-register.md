@@ -57,3 +57,11 @@ Poniższe wpisy aktualizują ocenę etapu 3 dla laboratoryjnego MVP. Właścicie
 | Ciche lub rozproszone anomalie nie przekraczają progu | 2 × 2 | Autor, etap 5. Zmierzyć Recall z uwzględnieniem braków telemetrii. |
 | Wysoki napływ z jednego klienta wydłuża transakcję i zwiększa bazę | 2 × 2 | Autor, AG-083–084. Limity wejścia i indeksy, retencja i pomiary przed trwałym wdrożeniem. |
 | Wiele sygnałów w jednym incydencie | 2 × 1 | Autor, etap 6. Wyciszenie na regułę i zakres, widok nie określa liczby napastników. |
+
+## Pomiar offline · 15.12.2026
+
+| Ryzyko | Ocena | Postępowanie |
+|---|---|---|
+| ML-01. Niska wykrywalność krótkich serii i brak ciągłości klienta | 3 × 2 | Autor, etap 5. Ograniczyć wnioski do eksperymentu, zbadać historię z minimalizacją danych w nowym teście. |
+| ML-02. Nadmiar alarmów przy NAT oraz różnice rozkładu danych | 2 × 2 | Autor, AG-045. Zachować rozdzielenie alarmów i blokad, oceniać podgrupy. |
+| ML-03. Zmienione dane lub model | 1 × 3 | Autor, AG-049. Brak importu modelu. Przed API zweryfikować pochodzenie artefaktu, koszty obliczeń i zachowanie w razie awarii. |

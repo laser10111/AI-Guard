@@ -64,3 +64,7 @@ Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozo
 | I | Ujawnienie celu lub loginu | Brak odczytu z sieci, w oknie wyłącznie nazwa, czas UTC i opis progu. |
 | D | Powielanie alarmów i koszt zapisów | Indeks zakresu czasu, ograniczone listy dowodów, wyciszenie dla tego samego zakresu. Chronić rozmiar bazy. |
 | E | Dostęp po ustaniu sesji | Kontrola sesji i roli przed każdym odczytem, usunięcie listy po wylogowaniu. Alert nie nadaje uprawnień. |
+
+## Etap 5 · analiza offline
+
+Granica zaufania obejmuje sprawdzony kod generatora, lokalne zależności i protokół Git. S/T dotyczą podstawienia źródła lub modyfikacji danych. Brak zewnętrznego treningu, wersjonowanie oraz kontrola skrótów ograniczają ryzyko. R ograniczamy przez zapis konfiguracji przed testem. Dla I rozdzielamy etykiety od cech i publikujemy tylko agregaty. D ograniczają stałe rozmiary próby i liczby drzew. Dla E wykluczono import binarnych modeli oraz przyznawanie uprawnień na podstawie predykcji. Integracja API wymaga osobnego przeglądu.

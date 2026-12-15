@@ -1,5 +1,7 @@
 # AI Guard — detekcja logowań v0.3.0
 
+[Porównanie reguł z Isolation Forest](docs/machine-learning/ml-evaluation.md) · [Jak odtworzyć eksperyment](docs/evidence/stage-05/verification.md). Pomiar offline nie zmienia działania aplikacji.
+
 ## Pokaz w oknie na Windows
 
 W głównym katalogu repozytorium na gałęzi `stage-04-detection` lub po integracji na `develop` kliknij dwukrotnie

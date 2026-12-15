@@ -35,3 +35,7 @@
 - ADR-020. Ruchome okno pięciu minut liczymy z czasu UTC zdarzeń. Próg nocny wymaga serii błędów. Blokada w Edge jest próbą w regule natężenia, bez założenia o haśle.
 - ADR-021. Przetwarzamy wyłącznie nowe logowania v2. Indeks klienta i czasu oraz zapis w tej samej transakcji upraszczają obsługę opóźnień i ponowień. Modernizacja nie tworzy alarmów ze starych zdarzeń.
 - ADR-022. Priorytet i wyjaśnienie pochodzą z wersjonowanej reguły. Widok administratora pozostaje lokalny. Progi są założeniami laboratoryjnymi przed kalibracją. Nie wykorzystano testu końcowego do ich doboru.
+
+## 15.12.2026 · eksperyment offline
+
+- ADR-023. Porównujemy oddzielnie obecne reguły, reguły po kalibracji, Isolation Forest oraz ich połączenie. [Pomiar](../machine-learning/ml-evaluation.md) nie uzasadnia automatycznego dodawania alarmów lasu. Zachowujemy aktualną konfigurację Cloud. Ewentualna ocena modelu w tle wymaga odrębnej integracji, kontroli zasobów i niezależnej walidacji.

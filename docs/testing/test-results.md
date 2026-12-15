@@ -35,3 +35,7 @@ Windows Work 84 testy i 18 podprzypadków PASS, 87% instrukcji. CI Windows 84 + 
 ## Etap 4 · AG-035–040 · 15.12.2026
 
 [CI 82a7cca](https://github.com/laser10111/AI-Guard/actions/runs/49590981798) PASS. Windows 102 + 18, Linux 101 + 18 z jednym pominięciem Tk na Linux. Pokrycie instrukcji w Linux 66%, moduł reguł 100%. Pełna lokalna seria BLOCKED po utracie połączenia. [Pomiary i scenariusz](../evidence/stage-04/verification.md) · [audyt](../security/audits/stage-04.md).
+
+## T-ML · 15.12.2026
+
+Lokalnie 111 testów i 18 podprzypadków PASS na Windows, w tym 9 testów porównania i dowodów. Pokrycie instrukcji 89%. [Dowody](../evidence/stage-05/verification.md) i [wynik porównania](../machine-learning/ml-evaluation.md). Hipoteza korzyści z ML względem skalibrowanych reguł nie uzyskała potwierdzenia.

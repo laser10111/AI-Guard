@@ -30,3 +30,7 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 ## Etap 4 · AG-040
 
 **D4-01 · średnie · naprawione.** Symulowany błąd ograniczenia SQLite w tabeli alertów zwrócił 409. Eksporter mógł wtedy potraktować poprawne źródło jak konflikt i przenieść wpis do kwarantanny. W `Ledger.save` rozróżniono konflikt ID zdarzenia lub żądania od awarii zapisu. Test `test_no_ack_when_alert_storage_fails_and_no_log_text` wymaga 503, braku potwierdzenia, wycofania danych i jednokrotnego alarmu po ponowieniu. [Dowody](../evidence/stage-04/verification.md).
+
+## ML-01 · 15.12.2026 · otwarte ograniczenie detekcji
+
+Krótkie serie są trudne do odróżnienia od pomyłek. Reguły po kalibracji wykryły 3 ze 188 takich okien, las 0. Nie zmieniono progów po teście. Kolejny eksperyment wymaga osobnego zbioru. ML-02 · fałszywe alarmy przy współdzielonym adresie. Sprawdzić ponownie przed integracją. [Szczegóły](../machine-learning/ml-evaluation.md).
