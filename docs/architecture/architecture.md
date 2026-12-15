@@ -87,3 +87,24 @@ flowchart TD
 ```
 
 [Kontrakt F05](data-flow.md) · [Dowód integracji](../evidence/stage-03-hardening/verification.md)
+
+## Etap 4 · reguły v0.3.0
+
+Kolektor stosuje reguły przy przyjęciu nowych zdarzeń. F07 i F08 pozostają wewnątrz jednego procesu Cloud i jednej transakcji SQLite. Wariant desktopowy udostępnia lokalny podgląd po sprawdzeniu roli. Nie powstało publiczne API alertów.
+
+```mermaid
+flowchart TD
+  A["Paczka F05"] --> B{"Autoryzacja, walidacja i zgodność identyfikatorów"}
+  B -->|"Błąd"| R["Odmowa bez zapisu paczki"]
+  B -->|"Poprawna"| C["Zapis nowych zdarzeń"]
+  C --> D{"Nowa decyzja logowania v2?"}
+  D -->|"Tak"| E["F07 · okno klienta i reguły"]
+  D -->|"Nie"| H["Zatwierdzenie transakcji"]
+  E --> F{"Próg bez powtórzenia alertu?"}
+  F -->|"Tak"| G["F08 · alert z odnośnikami do zdarzeń"]
+  F -->|"Nie"| H
+  G --> H
+  H --> I["204 i skrót paczki"]
+```
+
+Błąd zapisu alertu wycofuje transakcję i daje 503. Dopiero po potwierdzeniu eksporter usuwa pozycje z kolejki.

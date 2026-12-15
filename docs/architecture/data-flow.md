@@ -1,6 +1,6 @@
 # Przepływy danych i kontrakt zdarzeń
 
-W etapie 3 sprawdzono F01–F06. Pełne F07–F10 pozostają w planie.
+W etapie 3 sprawdzono F01–F06. Etap 4 wdraża część regułową F07–F08. ML i panel F09–F10 pozostają w planie.
 
 ```mermaid
 flowchart TD
@@ -101,3 +101,13 @@ Czas to ISO 8601 z przesunięciem +00:00. received_at wyznacza wyłącznie kolek
 Konto ma losowy UUID. Edge wyprowadza pseudonimy nieznanej nazwy i klienta z HMAC-SHA256 z różnymi prefiksami, formatując wynik jako UUID. Klucz należy do bazy Edge. Po zmianie bazy nie zakładamy ciągłości. Przechwycenie bazy oznacza dostęp także do tego klucza. Łączenie HTTP z decyzją odbywa się po request_id. Brak pary nie uzasadnia przypisania próby do użytkownika.
 
 Eksporter wysyła do Nginx :9443. Dalej brama weryfikuje kolektor na :9445 i sama przedstawia certyfikat. Kolektor akceptuje atomowo pełną paczkę. Eksporter może podzielić odrzuconą paczkę bez zmiany pojedynczych zdarzeń. [Ponowienia i kwarantanna](../security/logging.md#monitorowanie-v021).
+
+## Etap 4 · F07 i F08
+
+F07 bierze wyłącznie nowo zapisane logowania F05 v2 ze źródła edge-auth-local. Wiersz pomocniczy zawiera ID zdarzenia, pseudonimy klienta i celu, znacznik UTC oraz rodzaj decyzji. Zdarzenia HTTP pozostają dowodem przebiegu żądania, a nie kolejnym logowaniem. Reset, brak dostępu do wydania kodu i v1 bez wiarygodnego identyfikatora klienta nie trafiają do tych liczników.
+
+Okno ruchome to (t − 300 s, t]. Czas t pochodzi ze zdarzenia, nie z zegara odbioru. Każda nowa decyzja może też domknąć serię kończącą się na już odebranej decyzji. Kolektor przegląda sąsiadujące czasy tylko dla klientów z paczki. Współbieżne zapisy są serializowane w SQLite.
+
+F08 tworzy UUID, wersję metody `rules-1`, kod reguły, priorytet 1–3, pseudonim klienta, opcjonalny pseudonim konta, pierwszy i ostatni czas dowodu, czas odebrania paczki wyzwalającej oraz listę 3–10 identyfikatorów źródłowych. Kod reguły i jej wersja określają uzasadnienie. Priorytet jest kolejnością przeglądu, nie prawdopodobieństwem. Zapisane czasy i dowody są migawką chwili wykrycia. Nie przeliczamy historii sprzed wdrożenia.
+
+[Reguły, przykłady i ograniczenia](../security/audits/stage-04.md). Ruchome alerty operacyjne nie zastępują niepokrywających się okien oceny AG-082. Przed porównaniem metod w etapie 5 obie trzeba ocenić na tych samych oknach i danych dostępnych do chwili decyzji.

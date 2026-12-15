@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import storage
+from cloud.detection import SCHEMA, VERSION, save_signals
 from telemetry import MAX_BODY, SOURCES, canonical, decode_batch, require
 
 
@@ -26,6 +27,7 @@ class Ledger:
         self.path = Path(path)
         storage.private_file(self.path)
         with closing(self.connect()) as db:
+            db.executescript(SCHEMA)
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS errors (reason TEXT PRIMARY KEY, total INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS events (
@@ -53,7 +55,8 @@ class Ledger:
     def save(self, events, received):
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            for event, _ in events:
+            inserted = []
+            for event, instant in events:
                 key = event["source_id"], event["event_id"]
                 payload = canonical(event)
                 old = db.execute("SELECT payload FROM events WHERE source_id=? AND event_id=?",
@@ -62,9 +65,21 @@ class Ledger:
                     if old[0] != payload:
                         raise Conflict()
                     continue
-                db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?)",
-                           (*key, event["request_id"], event["event_type"],
-                            event["occurred_at"], received.isoformat(), payload))
+                result = db.execute("""INSERT INTO events VALUES (?,?,?,?,?,?,?)
+                                       ON CONFLICT(request_id,source_id) DO NOTHING""",
+                                    (*key, event["request_id"], event["event_type"],
+                                     event["occurred_at"], received.isoformat(), payload))
+                if not result.rowcount:
+                    raise Conflict()
+                inserted.append((event, instant))
+            save_signals(db, inserted, received)
+
+    def recent_alerts(self):
+        """Local admin view. No credentials, source identities or log text."""
+        with closing(self.connect()) as db:
+            return db.execute("""SELECT rule,last_at FROM alerts WHERE version=?
+                                 ORDER BY detected_at DESC, priority DESC, last_at DESC, id LIMIT 4""",
+                              (VERSION,)).fetchall()
 
     def summary(self):
         """Local operator view only. Count authentication decisions separately from HTTP."""
@@ -149,7 +164,7 @@ def create_collector(path, tokens):
             return Response(status_code=422)
         try:
             await run_in_threadpool(ledger.save, events, received)
-        except (Conflict, sqlite3.IntegrityError):
+        except Conflict:
             await run_in_threadpool(ledger.rejected, "conflict")
             return Response(status_code=409)
         except sqlite3.Error:

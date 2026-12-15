@@ -43,3 +43,7 @@ Nginx na loopback akceptuje dla WWW wyłącznie `localhost:8444` albo `127.0.0.1
 Brama i klient eksportu wymagają co najmniej TLS 1.2. Uvicorn korzysta z domyślnych ustawień kontekstu Pythona 3.13, osobnych certyfikatów i wymaga klienta bramy w trybie integracji. Nie publikować portów. SQLite ma timeout 5 s i synchronous FULL. Na Linux wymagane są prywatne katalogi i pliki od chwili utworzenia. CLI Cloud na Windows sprawdza właściciela, listy dostępu i punkty ponownej analizy. To nie chroni przed procesem tego samego użytkownika.
 
 [Obsługa błędów i ograniczenia archiwum](logging.md#monitorowanie-v021) · [rejestr](audits/stage-03-hardening.md).
+
+## AG-035–040 · detekcja
+
+Reguły pracują na zweryfikowanych decyzjach v2. Alert nie blokuje konta. Identyczny wpis jest pomijany. Konflikt tożsamości daje 409, a błąd SQLite przy generowaniu alertu 503 bez potwierdzenia. W obu przypadkach nowa paczka podlega wycofaniu. Identyfikatory są wiązane jako parametry SQL. Interfejs wybiera opis z zamkniętego słownika oraz formatuje czas. Podgląd wymaga roli administratora i ponownej kontroli przy odświeżaniu co 2 s. W trybie demonstracyjnym operator może wybrać fikcyjne konto administratora.

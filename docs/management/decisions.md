@@ -29,3 +29,9 @@
 - ADR-017. Potwierdzenie wymaga zgodności treści. Izolujemy błędny rekord przy zachowaniu transakcji kolektora. Dla uszkodzonej linii logu wystarcza odcisk i pozycja. Priorytet ma minimalizacja danych.
 - ADR-018. Pozostawiono domyślny dziennik SQLite. Test 20 paczek i równoległych odczytów nie uzasadnił dodania plików WAL i SHM. Ponowić pomiar dla trwałych wolumenów w AG-084.
 - ADR-019. Wynik AG-077 pozostaje historyczny. [Nowy protokół](../machine-learning/experiment-plan.md) obowiązuje przed generowaniem kolejnego testu.
+
+## Etap 4 · 15.12.2026
+
+- ADR-020. Ruchome okno pięciu minut liczymy z czasu UTC zdarzeń. Próg nocny wymaga serii błędów. Blokada w Edge jest próbą w regule natężenia, bez założenia o haśle.
+- ADR-021. Przetwarzamy wyłącznie nowe logowania v2. Indeks klienta i czasu oraz zapis w tej samej transakcji upraszczają obsługę opóźnień i ponowień. Modernizacja nie tworzy alarmów ze starych zdarzeń.
+- ADR-022. Priorytet i wyjaśnienie pochodzą z wersjonowanej reguły. Widok administratora pozostaje lokalny. Progi są założeniami laboratoryjnymi przed kalibracją. Nie wykorzystano testu końcowego do ich doboru.

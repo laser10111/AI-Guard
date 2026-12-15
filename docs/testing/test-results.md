@@ -31,3 +31,7 @@ w oknie. TLS Cloud na PC BLOCKED. [Wyniki i polecenia](../evidence/stage-03/veri
 ## Etap 3.1 · 15.12.2026 · 7351d2d
 
 Windows Work 84 testy i 18 podprzypadków PASS, 87% instrukcji. CI Windows 84 + 18 PASS. Linux 83 + 18 PASS, jeden test GUI pominięty, 65% instrukcji. Dwa systemy przeszły pip-audit w CI. Lokalna kontrola zależności online BLOCKED. Nginx i mTLS Linux PASS. Ograniczenia E11 pozostają. [Pomiar i procedura](../evidence/stage-03-hardening/verification.md) · [rejestr](../security/audits/stage-03-hardening.md).
+
+## Etap 4 · AG-035–040 · 15.12.2026
+
+[CI 82a7cca](https://github.com/laser10111/AI-Guard/actions/runs/49590981798) PASS. Windows 102 + 18, Linux 101 + 18 z jednym pominięciem Tk na Linux. Pokrycie instrukcji w Linux 66%, moduł reguł 100%. Pełna lokalna seria BLOCKED po utracie połączenia. [Pomiary i scenariusz](../evidence/stage-04/verification.md) · [audyt](../security/audits/stage-04.md).

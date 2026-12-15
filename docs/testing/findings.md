@@ -26,3 +26,7 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 ## Etap 3.1 · 15.12.2026
 
 [Rejestr H01–H40 z dowodami, decyzjami i testami](../security/audits/stage-03-hardening.md) stanowi szczegółową część tego dziennika. H16 i H19 wykryto w reteście 99feb85. Na tej wersji obie nowe regresje zgłosiły błąd. W 99e7082 poprawiono dopasowanie rezerwacji i izolację błędnego tekstu. Obie regresje PASS. Historyczne E11 pozostaje ograniczeniem Windows Work. Dalsze prace infrastrukturalne przypisano do AG-083–085, metodyczne do etapu 5.
+
+## Etap 4 · AG-040
+
+**D4-01 · średnie · naprawione.** Symulowany błąd ograniczenia SQLite w tabeli alertów zwrócił 409. Eksporter mógł wtedy potraktować poprawne źródło jak konflikt i przenieść wpis do kwarantanny. W `Ledger.save` rozróżniono konflikt ID zdarzenia lub żądania od awarii zapisu. Test `test_no_ack_when_alert_storage_fails_and_no_log_text` wymaga 503, braku potwierdzenia, wycofania danych i jednokrotnego alarmu po ponowieniu. [Dowody](../evidence/stage-04/verification.md).

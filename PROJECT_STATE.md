@@ -1,3 +1,17 @@
+# AI Guard · v0.3.0 · 15.12.2026
+
+**Etap 4 · AG-035–040. Security Gate PASS dla laboratoryjnego kodu 82a7cca.** [Audyt](docs/security/audits/stage-04.md) · [dowody](docs/evidence/stage-04/verification.md) · [CI](https://github.com/laser10111/AI-Guard/actions/runs/49590981798).
+
+Gałąź stage-04-detection od develop dfad51b. Cztery reguły logowań v2 działają w Cloud. Ruchome okno 300 s, zapis alertu razem ze zdarzeniami, ochrona przed duplikatami. Administrator pokazu otwiera Monitoring Cloud → Alerty. [Scenariusz](README.md#pokaz-alertu-dla-jednego-konta) wymaga wyłącznie danych fikcyjnych. Alert nie blokuje konta.
+
+Windows CI 102 testy i 18 podprzypadków PASS. Linux 101 i 18, jedno pominięcie GUI, pokrycie instrukcji modułu reguł 100%, łącznie 66%. D4-01 poprawiono i sprawdzono. Pełna lokalna regresja BLOCKED po utracie połączenia Work. Lokalny pip-audit BLOCKED, CI obu systemów PASS. Nie zmieniano zabezpieczeń Windows.
+
+Przy wznowieniu sprawdź stan PR z stage-04-detection do develop i bieżące CI. W kopii Work F:\workspace\AI-Guard-M2 na gałęzi stage-04-detection mogą pozostać lokalne niezatwierdzone zmiany sprzed rozłączenia. Najpierw porównaj wszystkie siedem plików, także nieśledzone cloud/detection.py i tests/test_detection.py, z 82a7cca. Zachowaj różnice przed synchronizacją. Nie nadpisuj danych autora.
+
+Etap 5 oczekuje na decyzję autora. Obowiązuje [protokół AG-082](docs/machine-learning/experiment-plan.md). Porównanie na identycznych oknach wymaga oddzielenia ręcznej oceny operacyjnych alertów od eksperymentu. Prezentacja etapów 4–5 przypada 16.01.2027. Nie zmieniaj main bez wyraźnej zgody.
+
+## Historia etapu 3.1 · zintegrowano przez PR #7
+
 # AI Guard · v0.2.1 · 15.12.2026
 
 **Etap 3.1 zakończony w zakresie laboratoryjnym. Security Gate PASS dla kodu 7351d2d.** [Audyt](docs/security/audits/stage-03-hardening.md) · [dowody](docs/evidence/stage-03-hardening/verification.md) · [CI](https://github.com/laser10111/AI-Guard/actions/runs/49583447047).
