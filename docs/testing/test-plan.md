@@ -44,3 +44,7 @@ Autor uruchamia testy na fikcyjnych danych. Przed integracją zachowuje identyfi
 | T-LOG-01/02 | Logi proxy i auth w ASGI i przez TLS | Brak znaczników, zgodne kody i korelacja, pusty ponowny eksport |
 | T-LOG-04 | Niepełny wiersz i błędna trasa | Brak przesunięcia pozycji poza poprawny rekord |
 | T-MON-01 | Podgląd w oknie | Odmowa zwykłej roli i ukrycie po wygaśnięciu lub wylogowaniu |
+
+## Etap 3.1 · AG-078–082
+
+Sprawdzić dostępność po sukcesach i błędach z różnych źródeł, brak podszycia przez nagłówki, odrzucenia przed Edge, walidację, telemetrię resetu i brak danych jawnych. Oczekujemy rozróżnienia błędu i ograniczenia, izolacji starego lub uszkodzonego rekordu i zachowania wszystkiego bez wiarygodnego ACK. Po restarcie mają pozostać kwarantanna i liczniki. Równolegle zapisać 20 × 50 wpisów przy odczycie podsumowań i skontrolować każdy skrót odpowiedzi. Wykonać testy GUI i ACL Windows, TLS z Nginx Linux, kontrole statyczne, zależności, pełną regresję oraz reprodukcję PoC. [Macierz ustaleń](../security/audits/stage-03-hardening.md) i [wyniki](../evidence/stage-03-hardening/verification.md).

@@ -22,3 +22,7 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 |---|---|---|
 | C01 średnie | Dwa event_id dla request_id jednego źródła mogły zawyżać liczbę prób. Pierwszy test zwrócił 204. | Unikalny indeks (request_id, source_id). Test regresji zwraca 409, drugi strumień dozwolony. PASS. |
 | E11 środowisko | Windows Work 9443 przerwał weryfikację przed HTTP. Nie badano ponownie wystawcy. | TLS przez Nginx i eksport do Cloud PASS na Linuxie. Lokalnie BLOCKED. |
+
+## Etap 3.1 · 15.12.2026
+
+[Rejestr H01–H40 z dowodami, decyzjami i testami](../security/audits/stage-03-hardening.md) stanowi szczegółową część tego dziennika. H16 i H19 wykryto w reteście 99feb85. Na tej wersji obie nowe regresje zgłosiły błąd. W 99e7082 poprawiono dopasowanie rezerwacji i izolację błędnego tekstu. Obie regresje PASS. Historyczne E11 pozostaje ograniczeniem Windows Work. Dalsze prace infrastrukturalne przypisano do AG-083–085, metodyczne do etapu 5.

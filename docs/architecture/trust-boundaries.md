@@ -50,11 +50,15 @@ Opcja `--lab` kieruje bazę i certyfikaty do wybranego katalogu. Skrypt PowerShe
 sprawdza listę uprawnień przed wygenerowaniem klucza. Zaufanie do certyfikatu testu Chrome
 jest ograniczone do jednorazowego środowiska CI. Transport między strefami pozostaje w planie.
 
-## Etap 3
+## Etap 3.1
 
 TB02. Nginx ma stały adres Edge, sprawdza jego certyfikat i usuwa podany X-Request-ID.
-Edge tworzy własny UUID i nie ufa forwarded headers. W laboratorium adres proxy jest wspólny dla klientów.
+W trybie bramy Edge wymaga mTLS i połączenia z 127.0.0.1. Nginx usuwa nagłówki
+Forwarded i X-Forwarded-For, zastępuje X-Real-IP adresem połączenia. Edge sprawdza jego
+format oraz Host i tworzy własny UUID. Samodzielny Edge ignoruje adresy z nagłówków.
 TB03. Eksporter używa tylko 127.0.0.1:9443, jawnie wskazanego certyfikatu Cloud, bez przekierowań
-i bez proxy środowiskowego. Sekrety inicjowane jednokrotnie w prywatnym katalogu.
+i bez proxy środowiskowego. Nginx weryfikuje kolektor na 9445 i przedstawia certyfikat
+klienta. Token rozróżnia źródła w kolektorze. Posiadacz katalogu laboratoryjnego może
+czytać także klucze bramy. Separacja procesów według tożsamości pozostaje w AG-084.
 TB04/TB06. Okno jest jednym procesem z syntetycznymi kontami i aktywną kontrolą roli.
 Nie izoluje operatora systemu ani użytkownika z możliwością wybrania demonstracyjnej zakładki admina.

@@ -11,3 +11,5 @@ Wyniki wykonania CI są powiązane z konkretnymi wersjami kodu.
 13.12.2026 — autor wybrał monitoring jako kolejny krok po pokazie. Asystent przygotował
 kolektor, eksport, integrację Nginx, podgląd w Tkinter, testy, poprawkę C01 i dokumentację.
 Autor odpowiada za własną prezentację i objaśnienie decyzji. Nie deklarujemy odbioru przez prowadzącego.
+
+14–15.12.2026 · Autor dostarczył ustalenia przeglądów i zdecydował o wstrzymaniu detekcji do zakończenia etapu 3.1. Asystent porównał źródła z kodem, opracował poprawki i regresje, zweryfikował CI i opisał ograniczenia. Źródła oraz zakres własnej weryfikacji rozdziela [rejestr](../security/audits/stage-03-hardening.md). Autor odpowiada za weryfikację materiału i obronę projektu.

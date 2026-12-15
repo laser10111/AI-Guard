@@ -86,3 +86,18 @@ Przy błędzie transportu następuje jedno ponowienie. Brak potwierdzenia pozost
 Konflikt 409 lub przeterminowanie 422 wymagają analizy przed ponownym eksportem.
 Każdy identyfikator jest kanonicznym UUID. Proxy używa request_id również jako event_id.
 Czas to ISO 8601 z przesunięciem +00:00. received_at wyznacza wyłącznie kolektor.
+
+## Wersja 0.2.1 · bieżący kontrakt F05
+
+Źródło `edge-auth-local` tworzy v2. Wcześniejsze logowania v1 mogą nadal opuścić starą kolejkę. Źródło `edge-proxy-local` pozostaje v1. Każda paczka ma jedno źródło zgodne z tokenem. Pola i kody są zamknięte w `telemetry.py`.
+
+| Typ | result_code lub pola | Tożsamość w zdarzeniu |
+|---|---|---|
+| login_success / login_failure / login_throttled | success / invalid_credentials / limited | subject_id, attributes.peer_id |
+| backup_code_issued / backup_code_denied | issued / denied | subject_id, przy braku sesji pseudonim techniczny |
+| password_reset_success / password_reset_failure / password_reset_throttled | changed / invalid / limited | subject_id |
+| http_request | method, route, status | subject_id pusty, request_id z Edge lub z Nginx przy braku ID odpowiedzi |
+
+Konto ma losowy UUID. Edge wyprowadza pseudonimy nieznanej nazwy i klienta z HMAC-SHA256 z różnymi prefiksami, formatując wynik jako UUID. Klucz należy do bazy Edge. Po zmianie bazy nie zakładamy ciągłości. Przechwycenie bazy oznacza dostęp także do tego klucza. Łączenie HTTP z decyzją odbywa się po request_id. Brak pary nie uzasadnia przypisania próby do użytkownika.
+
+Eksporter wysyła do Nginx :9443. Dalej brama weryfikuje kolektor na :9445 i sama przedstawia certyfikat. Kolektor akceptuje atomowo pełną paczkę. Eksporter może podzielić odrzuconą paczkę bez zmiany pojedynczych zdarzeń. [Ponowienia i kwarantanna](../security/logging.md#monitorowanie-v021).

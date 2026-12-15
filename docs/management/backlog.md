@@ -90,11 +90,13 @@ Gałąź `stage-03-hardening`, baza 76a89f9. Zakres przed detekcją.
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-078 | Izolacja klienta za proxy i budżety prób | P0 | IN PROGRESS |
-| AG-079 | Kwarantanna, ponowienia i rotacja logu | P0 | IN PROGRESS |
-| AG-080 | Kontrakt telemetrii przed detekcją | P0 | IN PROGRESS |
-| AG-081 | Trwałość, konfiguracja, regresja, weryfikacja CI | P1 | IN PROGRESS |
-| AG-082 | Weryfikacja założeń i protokół przyszłego eksperymentu | P1 | IN PROGRESS |
+| AG-078 | Izolacja klienta za proxy i budżety prób | P0 | DONE |
+| AG-079 | Kwarantanna, ponowienia i rotacja logu | P0 | DONE |
+| AG-080 | Kontrakt telemetrii przed detekcją | P0 | DONE |
+| AG-081 | Trwałość, konfiguracja, regresja, weryfikacja CI | P1 | DONE |
+| AG-082 | Weryfikacja założeń i protokół przyszłego eksperymentu | P1 | DONE |
+
+[Rejestr audytu 3.1](../security/audits/stage-03-hardening.md) · [dowody](../evidence/stage-03-hardening/verification.md). AG-082 kończy wyłącznie [plan eksperymentu](../machine-learning/experiment-plan.md). Wykonanie H37–40 należy do etapu 5.
 
 ## 5. Etap 4 – Klasyczna detekcja zagrożeń
 
@@ -155,6 +157,9 @@ Gałąź: `stage-07-devsecops`
 | AG-064 | Automatyzacja SAST i SCA | P0 | TODO |
 | AG-065 | Skanowanie obrazów kontenerów | P0 | TODO |
 | AG-066 | Audyt, poprawki i retest | P0 | TODO |
+| AG-083 | Retencja logów, Cloud i DLQ, alarm pojemności i luk rotacji, odtwarzanie i ochrona integralności archiwum | P1 | TODO |
+| AG-084 | Oddzielne tożsamości usług i klucze, rotacja, test NAT, zegara, blokad SQLite oraz limitów wielu procesów | P1 | TODO |
+| AG-085 | Zależności z hashami dla obu systemów, audyt wersji przechodnich oraz porównanie skanowania wsadowego historii | P1 | TODO |
 
 ## 9. Etap 8 – Audyt końcowy i wydanie
 

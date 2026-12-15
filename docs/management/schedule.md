@@ -62,3 +62,7 @@ Etap 3 v0.2.0 zrealizowano i sprawdzono 13 grudnia. Integracja laboratoryjna obe
 przepływ Edge–Nginx–Cloud. To dowód techniczny do M3. Formalny odbiór i indywidualne
 terminy M3/M4 wymagają potwierdzenia. Daty w tabeli pozostają planem pierwotnym.
 Etap 4 oczekuje na decyzję autora.
+
+## Aktualizacja 15.12.2026
+
+14–15.12.2026 · etap 3.1 v0.2.1 między monitoringiem a detekcją. Zakres AG-078–082 obejmuje poprawki, retest i protokół przyszłej oceny ML. Prezentacja etapów 4–5 przypada 16.01.2027 według autora. Proponowane punkty kontroli po osobnej decyzji o starcie to scenariusze i wyniki reguł do 29.12, zamrożenie eksperymentu do 07.01, niezależna ocena i próba prezentacji do 14.01. Daty robocze nie zmieniają terminów prowadzącego. AG-083–085 zaplanowano na etap 7 przed stałym uruchomieniem.

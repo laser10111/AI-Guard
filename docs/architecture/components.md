@@ -33,9 +33,10 @@ Bezpośredni Uvicorn TLS na 127.0.0.1:8443 zastępuje planowane proxy C01 wyłą
 w tym etapie. C01, C04–C08 i C10 pozostają planowane; C09 pozostaje offline PoC.
 Wyniki wykonania i audytu są raportowane osobno.
 
-## Wdrożenie etapu 3
+## Wdrożenie etapu 3.1
 
 C01 to infrastructure/monitoring.conf w teście Linux oraz bramka DemoGateway w oknie.
 C04 to edge/export.py i edge/proxy.py. C06 i C07 działają w cloud/main.py.
-W laboratorium TLS na porcie 9443 kończy bezpośrednio Uvicorn. Osobne C05 i C10
-pozostają w planie. HTTPX 0.28.1 przeniesiono z zależności testowych do wykonawczych.
+W laboratorium jeden Nginx realizuje C01 oraz część C05 odpowiedzialną za odbiór.
+Port 9443 prowadzi do kolektora na 9445. Obie usługi wewnętrzne wymagają certyfikatu bramy.
+C04 korzysta ze wspólnej obsługi kolejki w edge/queue.py. C10 pozostaje w planie. HTTPX 0.28.1 przeniesiono z zależności testowych do wykonawczych.
