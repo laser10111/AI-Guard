@@ -104,12 +104,12 @@ Gałąź: `stage-04-detection`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-035 | Detekcja wielokrotnych nieudanych logowań | P0 | TODO |
-| AG-036 | Detekcja nietypowych godzin logowania | P0 | TODO |
-| AG-037 | Detekcja nietypowej częstotliwości logowań | P0 | TODO |
-| AG-038 | Generowanie alertów | P0 | TODO |
-| AG-039 | Testy reguł detekcji | P0 | TODO |
-| AG-040 | Audyt, poprawki i retest | P0 | TODO |
+| AG-035 | Detekcja wielokrotnych nieudanych logowań | P0 | IN PROGRESS |
+| AG-036 | Detekcja nietypowych godzin logowania | P0 | IN PROGRESS |
+| AG-037 | Detekcja nietypowej częstotliwości logowań | P0 | IN PROGRESS |
+| AG-038 | Generowanie alertów | P0 | IN PROGRESS |
+| AG-039 | Testy reguł detekcji | P0 | IN PROGRESS |
+| AG-040 | Audyt, poprawki i retest | P0 | IN PROGRESS |
 
 ## 6. Etap 5 – Machine Learning
 

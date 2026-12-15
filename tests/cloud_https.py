@@ -6,6 +6,7 @@ import re
 import secrets
 import ssl
 import sys
+import uuid
 from pathlib import Path
 
 import httpx
@@ -74,6 +75,14 @@ def main(lab):
                 if e["event_type"] == "login_success"}) == 3
     assert {400, 413, 429} <= {e["attributes"]["status"] for e in events
                                if e["event_type"] == "http_request"}
+    # Only synthetic audit decisions, no extra credential requests.
+    target = str(uuid.uuid4())
+    with store.connect() as db:
+        for _ in range(5):
+            store.emit(db, "login_failure", target, peer="synthetic-local")
+    asyncio.run(export(lab, tokens))
+    assert [r for r, _ in ledger.recent_alerts()].count("repeated") == 1
+    print("PASS: five synthetic F05 decisions over HTTPS generated one repeated-target alert")
     print("PASS: verified peer isolation, Host, mTLS, proxy rejection telemetry")
     print("PASS: verified TLS, Nginx, two sources, correlation, re-export, minimization")
 

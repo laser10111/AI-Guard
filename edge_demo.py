@@ -11,6 +11,7 @@ from pathlib import Path
 
 import httpx
 
+from cloud.detection import RULES
 from cloud.main import create_collector
 from edge.export import flush
 from edge.proxy import DemoGateway, ProxyQueue
@@ -28,6 +29,14 @@ DARK = dict(paper="#1c1d1d", side="#151616", ink="#f2f1e9", muted="#b2b4af",
             line="#373939", input="#242626", border="#595d5b", hover="#323533",
             accent="#ff7945", good="#68d9b2", bad="#ff9681", dots="#333635")
 ROLES = {"student": "Użytkownik", "admin": "Administrator"}
+
+
+ALERT_TEXT = {
+    "repeated": ("Jedno konto", "błędów dla jednego konta"),
+    "spread": ("Wiele kont", "różnych kont z błędem"),
+    "night": ("Nocna seria", "błędy między 00 a 06 UTC"),
+    "volume": ("Duży ruch", "prób, w tym także blokady"),
+}
 
 
 def field_match(pattern, html):
@@ -72,6 +81,7 @@ class Demo:
         self.proxy = ProxyQueue(database.with_name("proxy.sqlite3"))
         self.cloud = create_collector(database.with_name("cloud.sqlite3"), self.tokens)
         self.monitoring = False
+        self.show_alerts = False
         self.delivery_error = False
         self.expiry_timer = None
         self.recovering = False
@@ -432,8 +442,32 @@ class Demo:
                 self.status("Wymagana aktywna sesja administratora.", "bad")
                 return
             self.monitoring = True
+            self.show_alerts = False
         self.view()
         self.journal()
+
+    def switch_alerts(self):
+        if self.monitoring:
+            self.show_alerts = not self.show_alerts
+            self.journal()
+
+    def alert_rows(self, parent, alerts):
+        self.label(parent, "Ostatnie alerty   /   okno 5 min", 14, bold=True).pack(
+            anchor="w", pady=(self.px(18), self.px(6)))
+        if not alerts:
+            self.label(parent, "Brak alertów w tej sesji pokazu.", 14, "muted").pack(anchor="w")
+        for rule, clock in alerts:
+            title, reason = ALERT_TEXT[rule]
+            threshold, priority = RULES[rule]
+            row = tk.Frame(parent, bg=self.c["hover"])
+            row.pack(fill="x", pady=self.px(3))
+            color = {1: "muted", 2: "accent", 3: "bad"}[priority]
+            tk.Frame(row, bg=self.c[color], width=self.px(3)).pack(side="left", fill="y")
+            body = tk.Frame(row, bg=row["bg"])
+            body.pack(fill="x", padx=self.px(10), pady=self.px(5))
+            self.label(body, clock, 12, "muted", mono=True).pack(side="right")
+            self.label(body, title, 14, bold=True).pack(anchor="w")
+            self.label(body, f"{threshold} {reason}", 12, "muted").pack(anchor="w")
 
     def cloud_journal(self, p):
         try:
@@ -443,7 +477,11 @@ class Demo:
                 self.label(p, "Wymagana sesja administratora.", 15, "bad").pack(anchor="w")
                 return
             totals, rows = self.cloud.state.ledger.summary()
-        except sqlite3.Error:
+            alerts = [(rule, datetime.fromisoformat(stamp).strftime("%H:%M UTC"))
+                      for rule, stamp in self.cloud.state.ledger.recent_alerts()]
+            if any(rule not in ALERT_TEXT for rule, _ in alerts):
+                raise ValueError("Invalid rule")
+        except (sqlite3.Error, ValueError, TypeError):
             self.monitoring = False
             self.label(p, "Odczyt niedostępny.", 15, "bad").pack(anchor="w")
             return
@@ -451,7 +489,10 @@ class Demo:
         head = tk.Frame(p, bg=p["bg"])
         head.pack(fill="x", pady=(0, self.px(18)))
         self.label(head, "Monitoring Cloud", 21, bold=True).pack(side="left")
-        self.label(head, "Lokalnie", 13, "muted").pack(side="right")
+        title = "Logowania" if self.show_alerts else ("●  Alerty" if alerts else "Alerty")
+        self.alert_button = self.button(head, title, self.switch_alerts,
+                                        primary=bool(alerts) and not self.show_alerts, size=13)
+        self.alert_button.pack(side="right")
         stats = tk.Frame(p, bg=p["bg"])
         stats.pack(fill="x")
         for i, (name, key, color) in enumerate((
@@ -462,6 +503,11 @@ class Demo:
             cell.grid(row=0, column=i, sticky="ew", padx=(0, self.px(4)))
             self.label(cell, name, 12, "muted").pack(anchor="w")
             self.label(cell, str(totals.get(key, 0)), 23, color, bold=True).pack(anchor="w")
+        if self.delivery_error:
+            self.label(p, "Niepełne dane z Edge", 14, "bad").pack(anchor="w")
+        if self.show_alerts:
+            self.alert_rows(p, alerts)
+            return
         blocked = totals.get("login_throttled", 0)
         self.label(p, f"Ostatnie logowania   •   Blokady Edge: {blocked}", 14, bold=True).pack(
             anchor="w", pady=(self.px(22), self.px(8)))
@@ -476,8 +522,6 @@ class Demo:
                        bold=True).pack(side="left", padx=self.px(24))
             self.label(row, f"HTTP {status}" if status else "Brak HTTP", 13,
                        "muted", mono=True).pack(side="right")
-        if self.delivery_error:
-            self.label(p, "Niepełne dane z Edge", 14, "bad").pack(anchor="w")
 
     def record(self, action, code):
         self.history.insert(0, (datetime.now().strftime("%H:%M:%S"), action, code))
@@ -497,7 +541,7 @@ class Demo:
         head = tk.Frame(p, bg=p["bg"])
         head.pack(fill="x", pady=(0, self.px(17)))
         self.label(head, "Dziennik zdarzeń", 21, bold=True).pack(side="left")
-        self.label(head, "Błąd wysyłki" if self.delivery_error else "v0.2.1", 12,
+        self.label(head, "Błąd wysyłki" if self.delivery_error else "v0.3.0", 12,
                    "bad" if self.delivery_error else "muted", mono=True).pack(side="right")
         tk.Frame(p, bg=c["border"], height=1).pack(fill="x")
         if not self.history:
