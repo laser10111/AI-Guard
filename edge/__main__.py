@@ -2,6 +2,7 @@
 import argparse
 import getpass
 import sqlite3
+import ssl
 from pathlib import Path
 
 import uvicorn
@@ -19,6 +20,7 @@ def main():
     user.add_argument("--role", choices=("user", "admin"), required=True)
     serve = sub.add_parser("serve")
     serve.add_argument("--cert", type=Path)
+    serve.add_argument("--proxy-ca", type=Path, help="Require a dedicated Nginx client certificate")
     serve.add_argument("--key", type=Path)
     args = parser.parse_args()
     database = args.lab / "runtime/edge/edge.sqlite3"
@@ -36,7 +38,10 @@ def main():
     key = args.key or args.lab / "certs/edge-key.pem"
     if not cert.is_file() or not key.is_file():
         parser.error("Local TLS certificate and key are required; see README")
-    uvicorn.run(create_app(database), host="127.0.0.1", port=8443,
+    trust = {}
+    if args.proxy_ca:
+        trust = {"ssl_ca_certs": str(args.proxy_ca), "ssl_cert_reqs": ssl.CERT_REQUIRED}
+    uvicorn.run(create_app(database, behind_proxy=bool(trust)), **trust, host="127.0.0.1", port=8443,
                 ssl_certfile=str(cert), ssl_keyfile=str(key),
                 proxy_headers=False, access_log=False, workers=1,
                 limit_concurrency=20, timeout_keep_alive=5)

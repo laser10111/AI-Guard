@@ -50,7 +50,7 @@ def make_split(name, size, seed=SEED, attack_count=0):
     if name != "test" and attack_count:
         raise ValueError("Training and calibration contain only normal windows")
     stream_seed = int.from_bytes(hashlib.sha256(f"{seed}:{name}".encode()).digest(), "big")
-    rng = random.Random(stream_seed)  # nosec B311: synthetic data, never credentials
+    rng = random.Random(stream_seed)  # nosec B311  # synthetic data, never credentials
     base = datetime(2026, {"train": 1, "calibration": 4, "test": 7}[name], 1,
                     tzinfo=timezone.utc)
     rows = []

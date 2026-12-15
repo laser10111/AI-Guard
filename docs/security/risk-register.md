@@ -34,3 +34,17 @@ Ocena wstępna to iloczyn prawdopodobieństwa i wpływu w skali 1–3. Wyniki 1�
 | Uszkodzona lub stara paczka blokuje źródło | 2 × 2 | Widoczny błąd, ręczna analiza, niezależne kolejki | Otwarte |
 | Zapełnienie dysku lub pominięcie wpisu HTTP | 2 × 2 | Jednorazowe środowisko, ograniczone kolejki. Brak rotacji i retencji Cloud | Otwarte |
 | E11 · TLS na PC | 2 × 2 | Połączenie przerwane, dowód TLS na Linuxie, lokalne ASGI | BLOCKED na PC |
+
+## Ocena po 3.1 · 15.12.2026
+
+Poniższe wpisy aktualizują ocenę etapu 3 dla laboratoryjnego MVP. Właścicielem ryzyk jest autor projektu.
+
+| Obszar | P × W | Stan i dalsze działanie |
+|---|---|---|
+| Pojedynczy błędny rekord H17–19 | 1 × 2 | Naprawiono dla sprawdzonych klas. Uszkodzenie całej bazy wymaga odtworzenia. |
+| Dysk, długi brak dostępu, rotacja H20–23, H27, H35 | 2 × 2 | Ograniczony bufor i trwała kwarantanna. AG-083 przed trwałym wdrożeniem. |
+| NAT, globalny budżet, zegar, wiele procesów H01–04, H08, H11 | 2 × 2 | Jeden proces na usługę, ograniczenia ruchu. AG-084 przed skalowaniem. |
+| Przejęcie katalogu, tokenów i klucza pseudonimów H25 | 1 × 3 | Prywatne ACL i krótka sesja laboratorium. Rozdzielić właścicieli i rotację w AG-084. |
+| Zależności i wzrost historii H32–33 | 2 × 1 | CI i jawne wersje. AG-085 obejmuje hashe i kontrolę czasu skanowania. |
+| Stronnicze dane PoC H37–40 | 2 × 2 | Wyniki historyczne, nowy protokół AG-082 przed etapem 5. |
+| E11 Windows Work | 2 × 2 | Lokalny HTTPS nadal BLOCKED na podstawie wcześniejszej próby. Pokaz ASGI i osobne testy CI. |

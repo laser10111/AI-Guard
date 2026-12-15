@@ -1,3 +1,15 @@
+# AI Guard · v0.2.1 · 15.12.2026
+
+**Etap 3.1 zakończony w zakresie laboratoryjnym. Security Gate PASS dla kodu 7351d2d.** [Audyt](docs/security/audits/stage-03-hardening.md) · [dowody](docs/evidence/stage-03-hardening/verification.md) · [CI](https://github.com/laser10111/AI-Guard/actions/runs/49583447047).
+
+Gałąź stage-03-hardening od develop 76a89f9. AG-078–082 zrealizowane. Nginx rozdziela klientów, usługi wymagają certyfikatu bramy, F05 v2 rozróżnia odmowy i ograniczenia, obie kolejki izolują wadliwe rekordy. Zachowano pokaz okienkowy i dotychczasowe PoC. Lokalnie 84 testy + 18 podprzypadków, pokrycie 87%. CI Windows i Linux PASS, również pip-audit w obu zadaniach. Lokalnie ponowienie pip-audit BLOCKED, wersje różnią się od CI. E11 Windows Work pozostaje ograniczeniem, bez zmian ochrony hosta.
+
+Przed wznowieniem sprawdź stan PR do develop i wynik CI dla najnowszego SHA. Kopia Work to F:\workspace\AI-Guard-M2. Pokaz przez Start-AI-Guard.cmd korzysta z danych tymczasowych, bez ruchu sieciowego. Integrację z Nginx odtwarza osobne laboratorium Linux.
+
+Etap 4 nie został rozpoczęty. Zaczekaj na decyzję autora w sprawie AG-035–040. Prezentacja etapów 4–5 przypada 16.01.2027. [Protokół AG-082](docs/machine-learning/experiment-plan.md) czeka na wykonanie w etapie 5. AG-083–085 zostają w etapie 7. Nie zmieniaj main bez wyraźnej zgody.
+
+## Historia poprzedniego etapu
+
 # AI Guard — monitoring v0.2.0, 13.12.2026
 
 Etap 3 na `stage-03-cloud`, kod `15d98db`. [Audyt](docs/security/audits/stage-03.md)

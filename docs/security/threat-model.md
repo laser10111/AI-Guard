@@ -42,3 +42,14 @@ Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozo
 | I | Ujawnienie formularza i sesji w logach | Lista pól, trasa bez parametrów, test znaczników. Ochrona dostępu do plików nadal wymagana. |
 | D | Zapełnienie kolejki lub kolektora | Limity i odrzucanie całej paczki. Stary wpis wymaga interwencji. |
 | E | Podgląd danych innej roli | Brak API odczytu. Lokalny podgląd sprawdza sesję i admina. Fizyczny dostęp do demonstracji pozwala wybrać rolę. |
+
+## STRIDE · zmiana oceny w 3.1
+
+| Typ | Scenariusz | Zabezpieczenie i ryzyko pozostałe |
+|---|---|---|
+| S | Podszycie się pod innego klienta | X-Real-IP z gniazda Nginx, mTLS usług, token per źródło. Proces właściciela może odczytać klucze. |
+| T | Zamiana wpisu po wysłaniu | Weryfikacja skrótu odpowiedzi i porównanie rekordu w transakcji, DLQ. Brak niezależnego podpisu archiwum. |
+| R | Brak śladu blokady lub resetu | F05 v2, własne ID proxy, diagnostyka i kwarantanna. Luki rotacji nie odtwarzają treści. |
+| I | Ujawnienie loginu, adresu lub kodu | HMAC i zamknięty kontrakt, uprawnienia plików. Powiązania w ramach instancji pozostają możliwe. |
+| D | Blokada innych kont, wadliwa paczka, powolny klient | Budżety, timeouty, podział odrzuceń i ponowienia. Pozostają wspólny NAT, zasoby dysku i globalna odmowa przy zapełnieniu. |
+| E | Stara sesja po zmianie tożsamości | Sprawdzenie przed zatwierdzeniem i unieważnienie po zmianie loginu, roli albo hasła. GUI wyłącznie do pokazu. |

@@ -64,7 +64,7 @@ W edge/ znajduje się lokalna aplikacja HTTPS, SQLite kont/sesji i outbox.
 Diagram powyżej nadal opisuje cel, nie uruchomiony Cloud. Na tym etapie TLS
 terminuje Uvicorn bez proxy; brak eksportera i integracji sieciowej.
 
-## Etap 3 · dwa tryby
+## Etap 3.1 · dwa tryby v0.2.1
 
 W pokazie okienkowym bramka ASGI obserwuje odpowiedzi Edge. Po odpowiedzi klient uruchamia
 eksport do drugiej aplikacji FastAPI w tym samym procesie. Bazy Edge, proxy i Cloud są oddzielne.
@@ -74,14 +74,16 @@ W laboratorium Linux działają odrębne usługi na loopback. Weryfikacji podleg
 ```mermaid
 flowchart TD
   U["Klient laboratoryjny"] -->|"HTTPS 8444"| N["Nginx"]
-  N -->|"HTTPS 8443"| E["Edge"]
+  N -->|"mTLS 8443"| E["Edge"]
   E --> A["Kolejka wyników"]
   N --> P["Log HTTP"]
   P --> Q["Kolejka proxy"]
   A --> X["Eksporter"]
   Q --> X
-  X -->|"HTTPS 9443"| C["Cloud"]
+  X -->|"HTTPS 9443"| G["Nginx · wejście Cloud"]
+  G -->|"mTLS 9445"| C["Kolektor Cloud"]
+  X -->|"Izolacja błędnego rekordu"| L["DLQ w bazie źródła"]
   C --> D["SQLite zdarzeń"]
 ```
 
-[Kontrakt F05](data-flow.md) · [Dowód integracji](../evidence/stage-03/verification.md)
+[Kontrakt F05](data-flow.md) · [Dowód integracji](../evidence/stage-03-hardening/verification.md)

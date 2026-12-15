@@ -1,8 +1,8 @@
-# AI Guard — monitoring v0.2.0
+# AI Guard — monitoring v0.2.1
 
 ## Pokaz w oknie na Windows
 
-W kopii Work `F:\workspace\AI-Guard-M2` na gałęzi `stage-03-cloud` kliknij dwukrotnie
+W głównym katalogu repozytorium na gałęzi `stage-03-hardening` lub po integracji na `develop` kliknij dwukrotnie
 **Start-AI-Guard.cmd**. Wymaga Pythona 3.13 z Tk i lokalnej .venv z requirements-dev.txt.
 Korzystaj wyłącznie z losowych danych programu.
 
@@ -17,7 +17,7 @@ Korzystaj wyłącznie z losowych danych programu.
 
 Okno wywołuje FastAPI wewnątrz procesu. Nie potrzebuje Internetu ani certyfikatów.
 Wariant sieciowy testuje Nginx i osobne usługi przez HTTPS w laboratorium Linux.
-[Odtworzenie i dowody](docs/evidence/stage-03/verification.md) · [Audyt](docs/security/audits/stage-03.md).
+[Odtworzenie i dowody](docs/evidence/stage-03-hardening/verification.md) · [Audyt](docs/security/audits/stage-03-hardening.md).
 Reguły, zintegrowane ML i alerty pozostają w planie.
 
 ## Osobny serwer Edge z etapu 2
@@ -29,9 +29,9 @@ pozostają w lokalnej bazie SQLite. Do demonstracji używaj tylko fikcyjnych dan
 ## Pierwsze uruchomienie na Windows
 
 Wymagania obejmują Python 3.13, OpenSSL z obsługą `-addext`, Git oraz dostęp do PyPI.
-Otwórz PowerShell w dedykowanej kopii repozytorium na gałęzi `stage-02-auth`
+Otwórz PowerShell w dedykowanej kopii repozytorium na gałęzi `stage-03-hardening`
 lub po integracji na `develop`. Zwykła sesja użytkownika wystarcza.
-W Work dotychczasową kopią jest `F:\workspace\AI-Guard-M2`. Poniższe polecenia
+W Work kopia ma ścieżkę `F:\workspace\AI-Guard-M2`. Na innym komputerze wpisz ścieżkę własnej kopii. Poniższe polecenia
 wykonuj kolejno w tym samym oknie. Zatrzymaj się przy błędzie.
 
 1. Przejdź do katalogu i sprawdź nazwę gałęzi oraz pliki lokalne. Zmiany własne zachowaj.
@@ -47,6 +47,7 @@ W nowej kopii utwórz je poleceniem `py -3.13 -m venv .venv`. W dotychczasowej k
 
 ```powershell
 .\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: pip==26.2.1
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
 ```
@@ -102,8 +103,9 @@ starą bazę i przygotuj osobne laboratorium z nową nazwą katalogu po przeglą
 | Wróć na / i kliknij Wyloguj | Formularz, ponownie 401 na /admin |
 | Zaloguj test-admin i wybierz odnośnik administracyjny | 200 i komunikat administratora Edge |
 
-Po pięciu próbach na jednym koncie w ciągu 300 sekund odczekaj do wygaśnięcia limitu.
-Uwzględnia on także sukcesy. Wersja z wcześniejszą bazą zachowuje poprzednie liczniki
+Po pięciu błędach dla tego samego konta i adresu w ciągu 300 sekund odczekaj do wygaśnięcia limitu.
+Sukces zwalnia własną rezerwację. Osobno działają limity adresu, instancji oraz ruchu w Nginx.
+Wersja z wcześniejszą bazą zachowuje poprzednie liczniki
 przez okres przejściowy. Katalog --lab musi być ten sam dla tworzenia kont i serwera.
 Bez tej opcji obowiązują pierwotne ścieżki względem bieżącego katalogu.
 
@@ -116,8 +118,8 @@ Oczekuj zaliczonych testów i kodu wyjścia 0. Wynik skanowania zależy od aktua
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe scripts/check_foundation.py
-.\.venv\Scripts\python.exe -m ruff check edge poc tests scripts
-.\.venv\Scripts\python.exe -m bandit -r edge poc scripts -ll
+.\.venv\Scripts\python.exe -m ruff check edge cloud telemetry.py storage.py edge_demo.py poc tests scripts
+.\.venv\Scripts\python.exe -m bandit -r edge cloud telemetry.py storage.py edge_demo.py poc scripts -ll
 .\.venv\Scripts\python.exe -m pip_audit --strict
 ```
 

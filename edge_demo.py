@@ -1,6 +1,7 @@
 """Windows interface for the in-process Edge client. Synthetic accounts only."""
 import asyncio
 import re
+from functools import wraps
 import secrets
 import sqlite3
 import tempfile
@@ -16,6 +17,7 @@ from edge.proxy import DemoGateway, ProxyQueue
 from telemetry import SOURCES
 from edge.main import SESSION_COOKIE, create_app
 from edge.recovery import Recovery
+from edge.store import QueueFull
 
 ORIGIN = "https://127.0.0.1:8443"
 ART = Path(__file__).with_name("edge_ui")
@@ -28,9 +30,36 @@ DARK = dict(paper="#1c1d1d", side="#151616", ink="#f2f1e9", muted="#b2b4af",
 ROLES = {"student": "Użytkownik", "admin": "Administrator"}
 
 
+def field_match(pattern, html):
+    match = re.search(pattern, html)
+    if not match:
+        raise ValueError("Invalid Edge response")
+    return match.group(1)
+
+
 def csrf(page):
     page.raise_for_status()
-    return re.search(r'name="csrf" value="([^"]+)"', page.text).group(1)
+    return field_match(r'name="csrf" value="([^"]+)"', page.text)
+
+
+def guarded(action):
+    @wraps(action)
+    def attempt(self):
+        try:
+            return action(self)
+        except (ValueError, sqlite3.Error, QueueFull, httpx.HTTPError, TimeoutError, OSError):
+            self.monitoring = False
+            self.client.cookies.clear()
+            self.secret.set("")
+            self.backup.set("")
+            self.new_password.set("")
+            self.confirm.set("")
+            self.remembered.clear()
+            self.profile = self.logout_token = None
+            self.journal()
+            self.notice = ("Nie potwierdzono operacji. Spróbuj ponownie.", "bad")
+            self.view()
+    return attempt
 
 
 class Demo:
@@ -87,8 +116,10 @@ class Demo:
     async def forward(self, _response=None):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.cloud),
                                      trust_env=False) as client:
-            counts = await flush(client, self.store, self.proxy, self.tokens)
-        self.delivery_error = None in counts.values() or self.proxy.dropped > 0
+            details = {}
+            await flush(client, self.store, self.proxy, self.tokens, diagnostics=details)
+        self.delivery_error = self.proxy.dropped > 0 or any(
+            x.get("error") or x.get("quarantined") or x.get("pending") for x in details.values())
 
     @staticmethod
     def density(width, height):
@@ -308,6 +339,7 @@ class Demo:
         self.view()
         self.password.focus_set()
 
+    @guarded
     def change_password(self):
         if not self.backup.get().strip() or not self.username.get().strip():
             self.status("Wpisz login i kod zapasowy.", "bad")
@@ -317,6 +349,7 @@ class Demo:
             return
         result = self.recovery.reset(self.username.get().strip(), self.backup.get(),
                                      self.new_password.get())
+        self.run(self.forward())
         self.record("Zmiana hasła", result)
         if result == 200:
             self.close_reset(changed=True)
@@ -328,9 +361,11 @@ class Demo:
                  429: "Limit prób. Odczekaj 5 minut."}
         self.status(error[result], "bad")
 
+    @guarded
     def generate_backup(self):
         token = self.client.cookies.get(SESSION_COOKIE)
         code = self.recovery.issue(token)
+        self.run(self.forward())
         if code is None:
             self.status("Zaloguj się ponownie, aby uzyskać kod.", "bad")
             return
@@ -387,6 +422,7 @@ class Demo:
         self.exit = self.button(p, "Wyloguj się", self.logout)
         self.exit.pack(fill="x")
 
+    @guarded
     def switch_journal(self):
         if self.monitoring:
             self.monitoring = False
@@ -426,7 +462,8 @@ class Demo:
             cell.grid(row=0, column=i, sticky="ew", padx=(0, self.px(4)))
             self.label(cell, name, 12, "muted").pack(anchor="w")
             self.label(cell, str(totals.get(key, 0)), 23, color, bold=True).pack(anchor="w")
-        self.label(p, "Ostatnie logowania", 15, bold=True).pack(
+        blocked = totals.get("login_throttled", 0)
+        self.label(p, f"Ostatnie logowania   •   Blokady Edge: {blocked}", 14, bold=True).pack(
             anchor="w", pady=(self.px(22), self.px(8)))
         for stamp, kind, status in rows:
             tk.Frame(p, height=1, bg=self.c["line"]).pack(fill="x")
@@ -460,7 +497,7 @@ class Demo:
         head = tk.Frame(p, bg=p["bg"])
         head.pack(fill="x", pady=(0, self.px(17)))
         self.label(head, "Dziennik zdarzeń", 21, bold=True).pack(side="left")
-        self.label(head, "Błąd wysyłki" if self.delivery_error else "v0.2.0", 12,
+        self.label(head, "Błąd wysyłki" if self.delivery_error else "v0.2.1", 12,
                    "bad" if self.delivery_error else "muted", mono=True).pack(side="right")
         tk.Frame(p, bg=c["border"], height=1).pack(fill="x")
         if not self.history:
@@ -500,6 +537,7 @@ class Demo:
                                fill=self.c["muted"], font=("Segoe UI", -self.px(15)))
         canvas.bind("<Configure>", draw)
 
+    @guarded
     def login(self):
         page = self.run(self.client.get("/login"))
         password = self.secret.get()
@@ -514,10 +552,12 @@ class Demo:
             self.status(error, "bad")
             return
         home = self.run(self.client.get("/"))
+        if home.status_code != 200:
+            raise ValueError("Session unavailable")
         self.logout_token = csrf(home)
         self.record("Odczyt sesji", home.status_code)
-        name = re.search(r"Zalogowano: ([^<]+)", home.text).group(1)
-        role = re.search(r"Rola: ([^<]+)", home.text).group(1)
+        name = field_match(r"Zalogowano: ([^<]+)", home.text)
+        role = field_match(r"Rola: (admin|user)<", home.text)
         if self.remember.get():
             self.remembered[name] = password
         self.profile = name, "Administrator" if role == "admin" else "Użytkownik"
@@ -533,6 +573,7 @@ class Demo:
         self.view()
         self.submit.focus_set()
 
+    @guarded
     def access(self):
         code = self.run(self.client.get("/admin")).status_code
         self.record("Strefa administratora", code)
@@ -542,6 +583,7 @@ class Demo:
             text = {200: "Dostęp przyznany", 403: "Brak uprawnień"}.get(code, "Błąd")
             self.status(f"{code}   •   {text}", "good" if code == 200 else "bad")
 
+    @guarded
     def logout(self):
         self.monitoring = False
         result = self.run(self.client.post("/logout", data={"csrf": self.logout_token}))

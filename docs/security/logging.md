@@ -1,5 +1,9 @@
 # Logi uwierzytelniania Edge — AG-022
 
+Aktualne działanie opisuje sekcja [v0.2.1](#monitorowanie-v021). Wcześniejsze sekcje dokumentują historię.
+
+## Wersja 0.1.0
+
 Tabela outbox przechowuje tylko zdarzenia login_success i login_failure:
 UUID event_id, occurred_at UTC, pseudonim (losowy UUID konta) lub null dla
 nieznanego konta, request_id utworzony przez serwer i zamknięty kod wyniku.
@@ -41,3 +45,13 @@ paczce z każdej kolejki. Nie podmieniaj pliku ani nie stosuj rotacji w trakcie 
 Przy błędzie zatrzymaj dopływ, zachowaj prywatną kopię materiału laboratoryjnego
 i sprawdź czas, kod odpowiedzi, format danych i stan dysku. Nie zmieniaj czasu zdarzeń.
 Brak automatycznej archiwizacji. Katalog istnieje tylko na czas testu.
+
+## Monitorowanie v0.2.1
+
+Obowiązuje [F05](../architecture/data-flow.md). Widoczne są też limitowanie w Edge, operacje odzyskiwania oraz odpowiedzi HTTP bramy WWW bez ID upstream. Odrzucenie przed HTTP, np. błąd TLS, nie ma gwarantowanego wpisu. Podgląd sześciu decyzji w GUI pokazuje sukcesy i błędy logowania, nie wszystkie typy przechowywane przez kolektor.
+
+- Import obejmuje do 10 porcji po 100 odczytów. Kursor i wpisy zmieniają się w jednej transakcji. Przy rotacji należy zachować poprzednią generację jako `access.log.1` do opróżnienia. Utrata generacji lub wykryte skrócenie oznacza ślad diagnostyczny. Nie ma gwarancji odtworzenia utraconych bajtów.
+- Eksporter obsługuje maksymalnie 10 paczek po 100 rekordów na źródło i do 40 wysyłek podpaczek przed ponowieniami. Limit 64 KiB nadal obowiązuje. Błędy transportu i 408, 429, 500, 502, 503, 504 mają do trzech prób z odstępem 0,2 i 0,4 s. Krótki Retry-After może wydłużyć odstęp, dłuższy kończy bieżącą próbę cyklu. Tryb `watch` czeka 5 s po cyklu bez błędu wysyłki lub 30 s przy błędzie źródła. Nie jest usługą uruchamianą automatycznie.
+- Dopiero 204 i pojedynczy zgodny X-Batch-SHA256 pozwalają potwierdzić niezmienione rekordy. Błąd lokalnego zapisu po 204 pozostawia je do ponownego potwierdzenia. Na 409/422 paczka jest dzielona aż do pojedynczego odrzucenia. Wadliwy rekord lokalny lub taki odrzucony element przechodzi atomowo do `dead_letter`. Pozostałe błędy nie powodują usunięcia ani kwarantanny całej paczki.
+- W bazie źródła pozostają czas, powód, SHA-256 i treść rekordu kolejki w formie kanonicznej lub reprezentacji wiersza. Dla uszkodzonej linii logu zapisujemy pozycję i odcisk odczytanego fragmentu bez surowej treści. Chronić DLQ jak bazę kont. Nie publikować. Brak automatycznej reiniekcji i kasowania.
+- Przy `pending`, `error` lub `log pending` sprawdzić dostępność, zaufany certyfikat, token źródła, miejsce na dysku i zegar. Przy `quarantined` przeanalizować przyczynę w prywatnym katalogu. Zatrzymać napływ przed przepełnieniem, zachować materiał przed zakończeniem jednorazowego laboratorium. Nie zmieniać czasu, ID ani treści w celu wymuszenia odbioru. Liczniki `diagnostics` i `errors` mierzą błędy operacji, nie unikalnych użytkowników.

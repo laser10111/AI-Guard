@@ -1,5 +1,8 @@
 """Minimal HTTP access log for the demo gateway and sanitized Nginx JSON lines."""
+import hashlib
 import json
+import os
+import uuid
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -8,24 +11,46 @@ from pathlib import Path
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 
+import storage
+from edge.queue import Outbox, SCHEMA, count, quarantine
 from telemetry import METHODS, PROXY, ROUTES, canonical, require, unique, validate
 
 
-class ProxyQueue:
+class ProxyQueue(Outbox):
+    source = PROXY
+    select_batch = "SELECT rowid,* FROM pending ORDER BY rowid LIMIT ?"
+    select_one = "SELECT rowid,* FROM pending WHERE id=?"
+    remove_row = "DELETE FROM pending WHERE rowid=?"
+    size_sql = "SELECT count(*) FROM pending"
+
     def __init__(self, path):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-        self.dropped = 0
+        storage.private_file(self.path)
+        self.unrecorded = 0
         with closing(self.connect()) as db:
+            db.executescript(SCHEMA)
             db.executescript("""
+                CREATE TABLE IF NOT EXISTS log_state(file_id TEXT, anchor BLOB, skipping INTEGER);
                 CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS cursor(offset INTEGER NOT NULL);
                 INSERT INTO cursor SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM cursor);
             """)
-        self.path.chmod(0o600)
 
     def connect(self):
-        return sqlite3.connect(self.path, timeout=1)
+        return self._open()
+
+    @property
+    def dropped(self):
+        with closing(self.connect()) as db:
+            row = db.execute("SELECT count FROM diagnostics WHERE name='dropped'").fetchone()
+        return (row[0] if row else 0) + self.unrecorded
+
+    def dropped_one(self):
+        try:
+            with closing(self.connect()) as db, db:
+                count(db, "dropped")
+        except sqlite3.Error:
+            self.unrecorded += 1
 
     @staticmethod
     def insert(db, request_id, stamp, method, route, status):
@@ -46,40 +71,85 @@ class ProxyQueue:
                         method if method in METHODS else "OTHER",
                         path if path in ROUTES else "other", status)
 
+    def _parse(self, db, line):
+        record = json.loads(line.decode(), object_pairs_hook=unique)
+        require(isinstance(record, dict) and record.keys() == {
+            "request_id", "time", "method", "route", "status"})
+        require(isinstance(record["time"], str))
+        stamp = datetime.fromisoformat(record["time"])
+        require(stamp.tzinfo is not None)
+        rid = record["request_id"]
+        if isinstance(rid, str) and len(rid) == 32:
+            rid = str(uuid.UUID(rid))
+        self.insert(db, rid, stamp.astimezone(timezone.utc).isoformat(),
+                    record["method"], record["route"], record["status"])
+
+    @staticmethod
+    def _identity(stream):
+        info = os.fstat(stream.fileno())
+        return f"{info.st_dev}:{info.st_ino}"
+
+    @staticmethod
+    def _anchor(stream, offset):
+        length = min(offset, 128)
+        stream.seek(offset-length)
+        return hashlib.sha256(stream.read(length)).digest()
+
     def import_log(self, path):
-        """One append-only lab log. Advance the byte offset atomically with the batch."""
-        with path.open("rb") as stream, closing(self.connect()) as db, db:
+        """Bound each transaction. Drain a renamed .1 generation before the new file."""
+        with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             offset = db.execute("SELECT offset FROM cursor").fetchone()[0]
-            require(stream.seek(0, 2) >= offset)
-            stream.seek(offset)
-            capacity = 10000 - db.execute("SELECT count(*) FROM pending").fetchone()[0]
-            require(capacity > 0)
-            for _ in range(min(100, capacity)):
-                line = stream.readline(2049)
-                require(len(line) <= 2048)
-                if not line.endswith(b"\n"):
+            state = db.execute("SELECT * FROM log_state").fetchone()
+            file_id, anchor, skipping = state or (None, None, False)
+            rotated = path.with_name(path.name+".1")
+            with path.open("rb") as current:
+                changed = file_id and self._identity(current) != file_id
+                if changed and rotated.is_file() and not rotated.is_symlink():
+                    with rotated.open("rb") as previous:
+                        if self._identity(previous) == file_id:
+                            if self._read(db, previous, offset, anchor, skipping, retired=True):
+                                return True
+                            offset, anchor, skipping = 0, None, False
+                            changed = False
+                            count(db, "rotation")
+                if changed:
+                    quarantine(db, "rotation_gap", file_id.encode(), position=offset, retain=False)
+                    offset, anchor, skipping = 0, None, False
+                return self._read(db, current, offset, anchor, skipping)
+
+    def _read(self, db, stream, offset, anchor, skipping, retired=False):
+        if (stream.seek(0, 2) < offset or
+                (anchor and self._anchor(stream, offset) != anchor)):
+            quarantine(db, "truncated", anchor or b"", position=offset, retain=False)
+            offset, skipping = 0, False
+        stream.seek(offset)
+        capacity = 10000 - db.execute(self.size_sql).fetchone()[0]
+        for _ in range(min(100, capacity)):
+            line = stream.readline(2049)
+            if not line:
+                break
+            complete = line.endswith(b"\n")
+            if skipping or len(line) > 2048:
+                if not skipping:
+                    quarantine(db, "oversize_log", line, position=offset, retain=False)
+                skipping = not complete
+            elif not complete:
+                if not retired:
                     break
-                record = json.loads(line.decode(), object_pairs_hook=unique)
-                require(isinstance(record, dict) and record.keys() == {
-                    "request_id", "time", "method", "route", "status"})
-                require(isinstance(record["time"], str))
-                stamp = datetime.fromisoformat(record["time"])
-                require(stamp.tzinfo is not None)
-                self.insert(db, record["request_id"], stamp.astimezone(timezone.utc).isoformat(),
-                            record["method"], record["route"], record["status"])
-                offset = stream.tell()
-            db.execute("UPDATE cursor SET offset=?", (offset,))
-
-    def events(self):
-        with closing(self.connect()) as db:
-            return [json.loads(row[0], object_pairs_hook=unique) for row in
-                    db.execute("SELECT payload FROM pending ORDER BY rowid LIMIT 100")]
-
-    def acknowledge(self, events):
-        with closing(self.connect()) as db, db:
-            db.executemany("DELETE FROM pending WHERE id=?",
-                           [(event["event_id"],) for event in events])
+                quarantine(db, "partial_log", line, position=offset, retain=False)
+            else:
+                try:
+                    self._parse(db, line)
+                except (ValueError, OverflowError, RecursionError, sqlite3.IntegrityError):
+                    quarantine(db, "invalid_log", line, position=offset, retain=False)
+            offset = stream.tell()
+        more = stream.tell() == offset and stream.seek(0, 2) > offset
+        db.execute("UPDATE cursor SET offset=?", (offset,))
+        db.execute("DELETE FROM log_state")
+        db.execute("INSERT INTO log_state VALUES (?,?,?)",
+                   (self._identity(stream), self._anchor(stream, offset), skipping))
+        return more
 
 
 class DemoGateway:
@@ -95,7 +165,7 @@ class DemoGateway:
                     await run_in_threadpool(self.queue.record, rid, scope["method"],
                                             scope["path"], message["status"])
                 except (ValueError, sqlite3.Error):
-                    self.queue.dropped += 1
+                    await run_in_threadpool(self.queue.dropped_one)
             await send(message)
 
         await self.app(scope, receive, log_response)

@@ -7,16 +7,14 @@
 | CSRF | Ścisły Origin + losowy token w formularzu i ciasteczku logowania; wylogowanie z tokenem wyprowadzonym z sesji | test_csrf_origin_and_logout |
 | XSS | Automatyczne escape Jinja2, CSP bez skryptów, brak odbijania wejścia | test_injection_and_form_limits, test_https_host_and_security_headers |
 | RBAC i sesja | Sesje po stronie serwera, rotacja, wygasanie i usuwanie | test_rbac_and_anonymous, test_rotation_and_expiry |
-| Brute force | Atomowy licznik SQLite, 5 prób na konto, 10 na peer, 60 globalnie na 5 min; maks. 2 weryfikacje jednocześnie | test_brute_force_budget_and_forwarded_header |
+| Brute force | Atomowy licznik SQLite, 5 na parę konto–adres, 10 na adres, 60 globalnie na 5 min, maks. 2 weryfikacje jednocześnie | test_brute_force_budget_and_forwarded_header |
 | Ograniczenia wejścia | Formularz URL-encoded max 4096 B, jawna lista pól, odrzucanie duplikatów | test_injection_and_form_limits |
 | Sekrety i logi | Brak haseł w kodzie; runtime/, certs/ i klucze ignorowane | kontrola higieny repozytorium |
 | Pełna kolejka | Brak cichej utraty zdarzeń, odmowa nowego logowania 503 | test_full_outbox_fails_closed |
 
-Limity obejmują prawidłowo sformowane próby logowania (także sukcesy), są
-ruchome i mogą umożliwić czasowe blokowanie
-konta; to kompromis lab. Nie ufamy nagłówkom forwarded. Przed wprowadzeniem proxy
-w etapie 3 trzeba zaprojektować zaufaną identyfikację peer, limity na proxy oraz
-przeprowadzić audyt konfiguracji. Współbieżność Uvicorn jest ograniczona do 20.
+W v0.2.1 aktywne rezerwacje i niepowodzenia zajmują limit przez maksymalnie 300 s
+przy prawidłowym zegarze. Sukces zwraca swoją rezerwację. Poprzednich błędów nie kasuje.
+Żądania z tego samego adresu nadal dzielą budżet. Uvicorn ma limit współbieżności 20.
 
 HTTPS jest bezpośrednio terminowany w procesie w etapie 2; CI sprawdza formularz w Chrome i role przez HTTPS. Serwer nie obsługuje zwykłego HTTP.
 Nie wyłączaj ochrony hosta ani weryfikacji certyfikatów. Security Gate dotyczy
@@ -34,6 +32,14 @@ zakresu wykonanych testów, nie bezpieczeństwa produkcyjnego.
 - POST /v1/events przyjmuje wyłącznie HTTPS, jeden nagłówek Bearer i application/json bez kodowania treści. Brak tras odczytu i dokumentacji API.
 - Weryfikacja tokenów o długości 256 bitów z porównaniem stałoczasowym. Token wiąże paczkę z konkretnym źródłem.
 - Maksymalnie 120 żądań w ruchomej minucie na rozpoznane źródło, jeden proces, limit współbieżności Uvicorn 20, odczyt ciała do 5 s. 64 KiB na paczkę, do 100 wpisów po 2 KiB.
-- UTC w oknie od 24 godzin przed odbiorem do 60 sekund po nim. Licznik odrzuconych paczek poza oknem w pamięci kolektora.
+- UTC w oknie od 24 godzin przed odbiorem do 60 sekund po nim. Licznik odrzuconych paczek poza oknem w SQLite kolektora.
 - Parametry SQL, transakcja SQLite, unikalność per źródło dla ID zdarzenia i żądania. Konflikt zmienionego wpisu wycofuje całą paczkę. Potwierdzenie po zatwierdzeniu.
 - Podgląd w oknie sprawdza /admin oraz aktywną rolę w bazie przed odczytem i co dwie sekundy. Każdy, kto obsługuje pokaz, może wybrać fikcyjne konto administratora.
+
+## AG-078–081 · v0.2.1
+
+Nginx na loopback akceptuje dla WWW wyłącznie `localhost:8444` albo `127.0.0.1:8444`. Origin formularza musi dokładnie odpowiadać HTTPS i Host. Brama kontroluje formularze logowania i wylogowania łącznie (12/min, burst 10), ruch WWW (20/s, burst 30) i kolektor (10/s, burst 24). Limit równoległych połączeń wynosi 8 na adres w obrębie wspólnej strefy. Limity ruchu obejmują także poprawne żądania. Timeouty nagłówka i ciała w Nginx wynoszą 5 s. Limit ciała formularza wynosi 4 KiB.
+
+Brama i klient eksportu wymagają co najmniej TLS 1.2. Uvicorn korzysta z domyślnych ustawień kontekstu Pythona 3.13, osobnych certyfikatów i wymaga klienta bramy w trybie integracji. Nie publikować portów. SQLite ma timeout 5 s i synchronous FULL. Na Linux wymagane są prywatne katalogi i pliki od chwili utworzenia. CLI Cloud na Windows sprawdza właściciela, listy dostępu i punkty ponownej analizy. To nie chroni przed procesem tego samego użytkownika.
+
+[Obsługa błędów i ograniczenia archiwum](logging.md#monitorowanie-v021) · [rejestr](audits/stage-03-hardening.md).

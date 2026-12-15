@@ -21,3 +21,11 @@
 - ADR-012. Każde źródło ma własny token i kolejkę. Potwierdzenie po zatwierdzeniu transakcji zawiera SHA-256 paczki. Dostarczenie może się powtórzyć, efekt zapisu jest jednokrotny.
 - ADR-013. Jeden request_id z Edge łączy odpowiedź HTTP z decyzją. Serwer ignoruje identyfikator klienta. Nginx zapisuje ID z odpowiedzi. Każde źródło ma najwyżej jeden wpis dla żądania.
 - ADR-014. Podgląd sześciu ostatnich decyzji jest częścią pokazu w lokalnym oknie. Odczyt wymaga aktywnej sesji admina. Osobny panel i tożsamość Cloud pozostają w etapie 6.
+
+## Etap 3.1 · 15.12.2026
+
+- ADR-015. W integracji oba porty wewnętrzne wymagają certyfikatu bramy. Adres klienta z nagłówka akceptuje tylko Edge za bramą. Własny budżet błędów ma para konto–adres. Sukces zwraca swoją rezerwację.
+- ADR-016. F05 zachowuje zgodność z v1 i dodaje v2 dla uwierzytelniania. Limitowanie i reset są odrębnymi wynikami. Nieznane konta i klientów korelujemy w granicach jednej bazy.
+- ADR-017. Potwierdzenie wymaga zgodności treści. Izolujemy błędny rekord przy zachowaniu transakcji kolektora. Dla uszkodzonej linii logu wystarcza odcisk i pozycja. Priorytet ma minimalizacja danych.
+- ADR-018. Pozostawiono domyślny dziennik SQLite. Test 20 paczek i równoległych odczytów nie uzasadnił dodania plików WAL i SHM. Ponowić pomiar dla trwałych wolumenów w AG-084.
+- ADR-019. Wynik AG-077 pozostaje historyczny. [Nowy protokół](../machine-learning/experiment-plan.md) obowiązuje przed generowaniem kolejnego testu.

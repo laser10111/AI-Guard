@@ -21,7 +21,7 @@ Ograniczenia: jedno urządzenie lab, brak MFA, resetowania haseł, samodzielnego
 zarządzania kontami i federacji. Uprawnienia do pliku bazy na Windows zależą
 od ACL katalogu użytkownika; nie deklarujemy produkcyjnego IAM.
 
-Po zmianie roli lub skrótu hasła wyzwalacz SQLite usuwa sesje konta. Zmiana
+Po zmianie loginu, roli lub skrótu hasła wyzwalacz SQLite usuwa sesje konta. Zmiana
 w czasie weryfikacji hasła powoduje odmowę utworzenia sesji, jeśli stan konta
 różni się przy zatwierdzeniu. Każde urządzenie ma własną sesję. Wylogowanie usuwa
 tylko bieżącą. Konta tworzy operator w terminalu, a zmiany roli w testach symulujemy
@@ -36,7 +36,7 @@ alfabetu. W SQLite przechowywany jest skrót Argon2id. Okno ukrywa kod
 po minucie lub po ręcznym zamknięciu widoku. Wydanie nowego zastępuje poprzedni.
 Kod jest ważny do użycia, zmiany tożsamości, zastąpienia lub zamknięcia aplikacji.
 
-Reset ma osobny limit 5 prób w 300 sekund na całą instancję. Po weryfikacji
+Od v0.2.1 reset ma limit 5 prób na cel i 30 na instancję w ciągu 300 sekund. Po weryfikacji
 skrótu aplikacja usuwa dokładnie ten sam rekord kodu i aktualizuje hasło w jednej
 transakcji. Wyzwalacz unieważnia sesje. Nowe hasło nie jest automatycznie wpisywane.
 Dziennik pokazuje tylko czas, operację i jej wynik. Nie pokazuj kodu publicznie.
