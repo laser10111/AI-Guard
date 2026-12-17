@@ -47,3 +47,7 @@ Brama i klient eksportu wymagają co najmniej TLS 1.2. Uvicorn korzysta z domyś
 ## AG-035–040 · detekcja
 
 Reguły pracują na zweryfikowanych decyzjach v2. Alert nie blokuje konta. Identyczny wpis jest pomijany. Konflikt tożsamości daje 409, a błąd SQLite przy generowaniu alertu 503 bez potwierdzenia. W obu przypadkach nowa paczka podlega wycofaniu. Identyfikatory są wiązane jako parametry SQL. Interfejs wybiera opis z zamkniętego słownika oraz formatuje czas. Podgląd wymaga roli administratora i ponownej kontroli przy odświeżaniu co 2 s. W trybie demonstracyjnym operator może wybrać fikcyjne konto administratora.
+
+## AG-045 · tryb obserwacyjny
+
+Opcja lokalna, brak wejścia konfiguracyjnego przez sieć. Model korzysta tylko z zatwierdzonych zdarzeń w bazie przez połączenie SQLite `mode=ro` z limitem oczekiwania 250 ms. Czas odbioru pochodzi z kolektora. Model nie zmienia uprawnień, sesji ani alertów. Brak danych identyfikujących w komunikatach diagnostycznych. Jeden cykl obliczeń na zamknięte okno i limity wejścia ograniczają obciążenie. [Audyt](audits/stage-05.md).

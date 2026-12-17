@@ -1,8 +1,20 @@
-# AI Guard — detekcja logowań v0.3.0
+# AI Guard — detekcja logowań i obserwacja ML v0.4.0
+
+[Porównanie reguł z Isolation Forest](docs/machine-learning/ml-evaluation.md) · [Jak odtworzyć eksperyment](docs/evidence/stage-05/verification.md). Reguły tworzą alerty. Model działa opcjonalnie w tle i podaje wyłącznie statystykę lokalną.
+
+## Pokaz Isolation Forest na Windows
+
+W PowerShell, w głównym katalogu projektu na gałęzi `stage-05-ml` lub po integracji na `develop`, z przygotowaną `.venv` i zależnościami z [instrukcji](docs/evidence/stage-05/verification.md), uruchom
+
+```powershell
+.\.venv\Scripts\python.exe -E -X utf8 -m scripts.demo_shadow
+```
+
+Skrypt tworzy tymczasową bazę, przekazuje 9 fikcyjnych decyzji do FastAPI w pamięci i przesuwa wyłącznie zegar pokazu. Oczekuj jednego alertu reguł i jednego nietypowego okna na dwa. To przykład działania, skuteczność zmierzono osobno na 16 128 oknach. [Jak działa tryb obserwacyjny](docs/machine-learning/shadow.md).
 
 ## Pokaz w oknie na Windows
 
-W głównym katalogu repozytorium na gałęzi `stage-04-detection` lub po integracji na `develop` kliknij dwukrotnie
+W głównym katalogu repozytorium na gałęzi `stage-05-ml` lub po integracji na `develop` kliknij dwukrotnie
 **Start-AI-Guard.cmd**. Wymaga Pythona 3.13 z Tk i lokalnej .venv z requirements-dev.txt.
 Korzystaj wyłącznie z losowych danych programu.
 

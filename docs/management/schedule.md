@@ -70,3 +70,11 @@ Etap 4 oczekuje na decyzję autora.
 ## Etap 4 · 15.12.2026
 
 Rozpoczęto AG-035–040 od develop dfad51b. Wersja v0.3.0 obejmuje reguły, zapis i lokalny pokaz alertów, testy oraz audyt. Prezentacja etapów 4–5 przypada 16.01.2027. Odrębna decyzja autora uruchomi etap 5.
+
+## Etap 5 · 15.12.2026
+
+Przeprowadzono niezależny test syntetyczny po zamrożeniu protokołu. [Wynik do prezentacji 16.01.2027](../machine-learning/ml-evaluation.md). Otwarte pozostają decyzja o roli modelu w API oraz audyt integracji. Nie zmieniono daty prezentacji.
+
+## 17.12.2026 · AG-045, AG-049
+
+Zintegrowano opcjonalną ocenę modelu w tle. [Pokaz](../machine-learning/shadow.md) i wyniki porównania są gotowe do przećwiczenia przed 16.01.2027. Etap 6 pozostaje poza zakresem.

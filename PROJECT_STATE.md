@@ -1,4 +1,22 @@
-# AI Guard · v0.3.0 · 15.12.2026
+# AI Guard · v0.4.0 · 17.12.2026
+
+**Etap 5 · AG-041–049 · Security Gate PASS dla opcjonalnego obserwatora 9dbae23.** [Audyt](docs/security/audits/stage-05.md) · [dowody](docs/evidence/stage-05/verification.md) · [CI Windows i Linux](https://github.com/laser10111/AI-Guard/actions/runs/50102333586).
+
+Cloud może oceniać ostatnie zamknięte okno UTC po włączeniu opcji `--shadow`. Wyniki to lokalne agregaty. W aplikacji nadal alarmują reguły. [Pokaz na dwóch klientach](docs/machine-learning/shadow.md) · [ocena na 16 128 oknach](docs/machine-learning/ml-evaluation.md). Las uzyskał 66,58% Recall wobec 71,28% dla reguł po kalibracji. Nie zmieniono progów po teście.
+
+Windows lokalnie i w CI 120 testów oraz 18 podprzypadków PASS, Linux 119 oraz 18 PASS i jedno pominięcie. Pokrycie Windows 89%, cloud/shadow.py 100%. D5-01 poprawiono. Lokalny pip-audit BLOCKED, obie platformy w CI PASS. Kontrole zapisanego wcześniej 326bbef także zakończyły się powodzeniem w [przebiegu 49599799617](https://github.com/laser10111/AI-Guard/actions/runs/49599799617).
+
+Przy wznowieniu sprawdź stan PR z stage-05-ml do develop i najnowsze CI. Termin prezentacji etapów 4–5 to 16.01.2027. Nie rozpoczynać etapu 6 ani nie modyfikować main bez zgody. Zachować dane historyczne oraz protokół testu. Nowe hipotezy wymagają nowego zbioru.
+
+## Historia etapu 5 · 15.12.2026
+
+**Etap 5 · porównanie offline na stage-05-ml od develop 42389df · etap w toku.** [Wyniki](docs/machine-learning/ml-evaluation.md) · [odtworzenie i testy](docs/evidence/stage-05/verification.md) · [audyt częściowy](docs/security/audits/stage-05.md).
+
+Na zlecenie autora zakończono AG-041–044 i AG-046–048. Po zamrożeniu d4f96d3 w 16 128 syntetycznych oknach na 787 incydentów wykryto 561 regułami po kalibracji, 524 lasem oraz 562 sumą obu metod. Suma dodała 74 fałszywe alarmy. Brak uzasadnienia do zmiany działania aplikacji. Bieżące reguły v0.3.0 pozostają bez zmian.
+
+Lokalna pełna regresja Windows 111 testów i 18 podprzypadków PASS, pokrycie 89%. Przy wznowieniu sprawdź stan gałęzi i najnowsze CI. AG-045 TODO, AG-049 AUDIT. Security Gate całego etapu 5 otwarta. Przed integracją ustalić rolę modelu w API. Nowa hipoteza wymaga nowego testu. Prezentacja 16.01.2027. Nie rozpoczynać etapu 6 ani nie zmieniać main bez zgody.
+
+## Historia etapu 4 · zintegrowano przez PR #8
 
 **Etap 4 · AG-035–040. Security Gate PASS dla laboratoryjnego kodu 82a7cca.** [Audyt](docs/security/audits/stage-04.md) · [dowody](docs/evidence/stage-04/verification.md) · [CI](https://github.com/laser10111/AI-Guard/actions/runs/49590981798).
 
@@ -6,9 +24,7 @@ Gałąź stage-04-detection od develop dfad51b. Cztery reguły logowań v2 dzia�
 
 Windows CI 102 testy i 18 podprzypadków PASS. Linux 101 i 18, jedno pominięcie GUI, pokrycie instrukcji modułu reguł 100%, łącznie 66%. D4-01 poprawiono i sprawdzono. Pełna lokalna regresja BLOCKED po utracie połączenia Work. Lokalny pip-audit BLOCKED, CI obu systemów PASS. Nie zmieniano zabezpieczeń Windows.
 
-Przy wznowieniu sprawdź stan PR z stage-04-detection do develop i bieżące CI. W kopii Work F:\workspace\AI-Guard-M2 na gałęzi stage-04-detection mogą pozostać lokalne niezatwierdzone zmiany sprzed rozłączenia. Najpierw porównaj wszystkie siedem plików, także nieśledzone cloud/detection.py i tests/test_detection.py, z 82a7cca. Zachowaj różnice przed synchronizacją. Nie nadpisuj danych autora.
-
-Etap 5 oczekuje na decyzję autora. Obowiązuje [protokół AG-082](docs/machine-learning/experiment-plan.md). Porównanie na identycznych oknach wymaga oddzielenia ręcznej oceny operacyjnych alertów od eksperymentu. Prezentacja etapów 4–5 przypada 16.01.2027. Nie zmieniaj main bez wyraźnej zgody.
+Po odzyskaniu połączenia potwierdzono zgodność siedmiu lokalnych plików z 82a7cca i zsynchronizowano kopię Work z develop bez utraty zmian.
 
 ## Historia etapu 3.1 · zintegrowano przez PR #7
 

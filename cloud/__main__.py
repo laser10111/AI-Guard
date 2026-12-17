@@ -71,7 +71,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lab", required=True, type=Path)
     parser.add_argument("command", choices=["init", "serve", "export", "watch"])
+    parser.add_argument("--shadow", action="store_true", help="Observe closed login windows locally")
     args = parser.parse_args()
+    if args.shadow and args.command != "serve":
+        parser.error("--shadow requires serve")
     lab = args.lab
     if args.command == "init":
         provision(lab)
@@ -85,7 +88,7 @@ def main():
     if args.command in ("export", "watch"):
         asyncio.run(export(lab, tokens, periodic=args.command == "watch"))
         return
-    app = create_collector(lab / "runtime/cloud/events.sqlite3", tokens)
+    app = create_collector(lab / "runtime/cloud/events.sqlite3", tokens, shadow=args.shadow)
     uvicorn.run(app, host="127.0.0.1", port=9445, proxy_headers=False, access_log=False,
                 ssl_cert_reqs=ssl.CERT_REQUIRED, ssl_ca_certs=str(lab / "certs/gateway-cert.pem"),
                 ssl_certfile=str(lab / "certs/collector-cert.pem"),

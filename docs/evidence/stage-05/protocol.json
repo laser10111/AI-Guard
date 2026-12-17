@@ -1,0 +1,973 @@
+{
+  "calibration": {
+    "alerts_per_day": {
+      "hybrid": 16.3928571,
+      "iforest": 15.7142857,
+      "iforest_no_time": 15.5,
+      "rules": 16.3928571,
+      "rules_no_time": 15.5357143,
+      "stage4": 27.7142857,
+      "union": 17.3928571
+    },
+    "inventory": {
+      "attacks": 413,
+      "fingerprint": "1c5780449be2bba41367dc7e19f5df801a8a439288ac931fa462c215571eccac",
+      "intended": 20527,
+      "late": 477,
+      "n": 8064,
+      "observed": 19508,
+      "per_hour": [
+        [
+          321,
+          15
+        ],
+        [
+          320,
+          16
+        ],
+        [
+          322,
+          14
+        ],
+        [
+          323,
+          13
+        ],
+        [
+          316,
+          20
+        ],
+        [
+          325,
+          11
+        ],
+        [
+          317,
+          19
+        ],
+        [
+          315,
+          21
+        ],
+        [
+          315,
+          21
+        ],
+        [
+          313,
+          23
+        ],
+        [
+          320,
+          16
+        ],
+        [
+          317,
+          19
+        ],
+        [
+          322,
+          14
+        ],
+        [
+          323,
+          13
+        ],
+        [
+          314,
+          22
+        ],
+        [
+          315,
+          21
+        ],
+        [
+          317,
+          19
+        ],
+        [
+          307,
+          29
+        ],
+        [
+          328,
+          8
+        ],
+        [
+          320,
+          16
+        ],
+        [
+          317,
+          19
+        ],
+        [
+          322,
+          14
+        ],
+        [
+          321,
+          15
+        ],
+        [
+          321,
+          15
+        ]
+      ],
+      "proxy_only": 482,
+      "quarantined": 60,
+      "unseen": 289,
+      "unseen_attacks": 4
+    },
+    "metrics": {
+      "all": {
+        "hybrid": {
+          "f1": 0.706422,
+          "fn": 105,
+          "fp": 151,
+          "fpr": 0.019736,
+          "precision": 0.671024,
+          "recall": 0.7457627,
+          "tn": 7500,
+          "tp": 308
+        },
+        "iforest": {
+          "f1": 0.6846424,
+          "fn": 121,
+          "fp": 148,
+          "fpr": 0.0193439,
+          "precision": 0.6636364,
+          "recall": 0.7070218,
+          "tn": 7503,
+          "tp": 292
+        },
+        "iforest_no_time": {
+          "f1": 0.6847698,
+          "fn": 123,
+          "fp": 144,
+          "fpr": 0.0188211,
+          "precision": 0.6682028,
+          "recall": 0.7021792,
+          "tn": 7507,
+          "tp": 290
+        },
+        "rules": {
+          "f1": 0.706422,
+          "fn": 105,
+          "fp": 151,
+          "fpr": 0.019736,
+          "precision": 0.671024,
+          "recall": 0.7457627,
+          "tn": 7500,
+          "tp": 308
+        },
+        "rules_no_time": {
+          "f1": 0.7193396,
+          "fn": 108,
+          "fp": 130,
+          "fpr": 0.0169912,
+          "precision": 0.7011494,
+          "recall": 0.7384988,
+          "tn": 7521,
+          "tp": 305
+        },
+        "stage4": {
+          "f1": 0.5130362,
+          "fn": 108,
+          "fp": 471,
+          "fpr": 0.0615606,
+          "precision": 0.3930412,
+          "recall": 0.7384988,
+          "tn": 7180,
+          "tp": 305
+        },
+        "union": {
+          "f1": 0.6844444,
+          "fn": 105,
+          "fp": 179,
+          "fpr": 0.0233956,
+          "precision": 0.6324435,
+          "recall": 0.7457627,
+          "tn": 7472,
+          "tp": 308
+        }
+      },
+      "day": {
+        "hybrid": {
+          "f1": 0.7242921,
+          "fn": 81,
+          "fp": 104,
+          "fpr": 0.0181691,
+          "precision": 0.7002882,
+          "recall": 0.75,
+          "tn": 5620,
+          "tp": 243
+        },
+        "iforest": {
+          "f1": 0.6863034,
+          "fn": 91,
+          "fp": 122,
+          "fpr": 0.0213138,
+          "precision": 0.656338,
+          "recall": 0.7191358,
+          "tn": 5602,
+          "tp": 233
+        },
+        "iforest_no_time": {
+          "f1": 0.6854599,
+          "fn": 93,
+          "fp": 119,
+          "fpr": 0.0207897,
+          "precision": 0.66,
+          "recall": 0.712963,
+          "tn": 5605,
+          "tp": 231
+        },
+        "rules": {
+          "f1": 0.7242921,
+          "fn": 81,
+          "fp": 104,
+          "fpr": 0.0181691,
+          "precision": 0.7002882,
+          "recall": 0.75,
+          "tn": 5620,
+          "tp": 243
+        },
+        "rules_no_time": {
+          "f1": 0.7242921,
+          "fn": 81,
+          "fp": 104,
+          "fpr": 0.0181691,
+          "precision": 0.7002882,
+          "recall": 0.75,
+          "tn": 5620,
+          "tp": 243
+        },
+        "stage4": {
+          "f1": 0.5021739,
+          "fn": 93,
+          "fp": 365,
+          "fpr": 0.0637666,
+          "precision": 0.3875839,
+          "recall": 0.712963,
+          "tn": 5359,
+          "tp": 231
+        },
+        "union": {
+          "f1": 0.6962751,
+          "fn": 81,
+          "fp": 131,
+          "fpr": 0.0228861,
+          "precision": 0.6497326,
+          "recall": 0.75,
+          "tn": 5593,
+          "tp": 243
+        }
+      },
+      "nat": {
+        "hybrid": {
+          "f1": 0.5833333,
+          "fn": 13,
+          "fp": 37,
+          "fpr": 0.0447942,
+          "precision": 0.4861111,
+          "recall": 0.7291667,
+          "tn": 789,
+          "tp": 35
+        },
+        "iforest": {
+          "f1": 0.4680851,
+          "fn": 15,
+          "fp": 60,
+          "fpr": 0.0726392,
+          "precision": 0.3548387,
+          "recall": 0.6875,
+          "tn": 766,
+          "tp": 33
+        },
+        "iforest_no_time": {
+          "f1": 0.4817518,
+          "fn": 15,
+          "fp": 56,
+          "fpr": 0.0677966,
+          "precision": 0.3707865,
+          "recall": 0.6875,
+          "tn": 770,
+          "tp": 33
+        },
+        "rules": {
+          "f1": 0.5833333,
+          "fn": 13,
+          "fp": 37,
+          "fpr": 0.0447942,
+          "precision": 0.4861111,
+          "recall": 0.7291667,
+          "tn": 789,
+          "tp": 35
+        },
+        "rules_no_time": {
+          "f1": 0.5811966,
+          "fn": 14,
+          "fp": 35,
+          "fpr": 0.0423729,
+          "precision": 0.4927536,
+          "recall": 0.7083333,
+          "tn": 791,
+          "tp": 34
+        },
+        "stage4": {
+          "f1": 0.1582734,
+          "fn": 15,
+          "fp": 336,
+          "fpr": 0.4067797,
+          "precision": 0.0894309,
+          "recall": 0.6875,
+          "tn": 490,
+          "tp": 33
+        },
+        "union": {
+          "f1": 0.472973,
+          "fn": 13,
+          "fp": 65,
+          "fpr": 0.0786925,
+          "precision": 0.35,
+          "recall": 0.7291667,
+          "tn": 761,
+          "tp": 35
+        }
+      },
+      "night": {
+        "hybrid": {
+          "f1": 0.6467662,
+          "fn": 24,
+          "fp": 47,
+          "fpr": 0.0243902,
+          "precision": 0.5803571,
+          "recall": 0.7303371,
+          "tn": 1880,
+          "tp": 65
+        },
+        "iforest": {
+          "f1": 0.6781609,
+          "fn": 30,
+          "fp": 26,
+          "fpr": 0.0134925,
+          "precision": 0.6941176,
+          "recall": 0.6629213,
+          "tn": 1901,
+          "tp": 59
+        },
+        "iforest_no_time": {
+          "f1": 0.6820809,
+          "fn": 30,
+          "fp": 25,
+          "fpr": 0.0129735,
+          "precision": 0.702381,
+          "recall": 0.6629213,
+          "tn": 1902,
+          "tp": 59
+        },
+        "rules": {
+          "f1": 0.6467662,
+          "fn": 24,
+          "fp": 47,
+          "fpr": 0.0243902,
+          "precision": 0.5803571,
+          "recall": 0.7303371,
+          "tn": 1880,
+          "tp": 65
+        },
+        "rules_no_time": {
+          "f1": 0.700565,
+          "fn": 27,
+          "fp": 26,
+          "fpr": 0.0134925,
+          "precision": 0.7045455,
+          "recall": 0.6966292,
+          "tn": 1901,
+          "tp": 62
+        },
+        "stage4": {
+          "f1": 0.5501859,
+          "fn": 15,
+          "fp": 106,
+          "fpr": 0.0550078,
+          "precision": 0.4111111,
+          "recall": 0.8314607,
+          "tn": 1821,
+          "tp": 74
+        },
+        "union": {
+          "f1": 0.6435644,
+          "fn": 24,
+          "fp": 48,
+          "fpr": 0.0249092,
+          "precision": 0.5752212,
+          "recall": 0.7303371,
+          "tn": 1879,
+          "tp": 65
+        }
+      },
+      "observable": {
+        "hybrid": {
+          "f1": 0.7096774,
+          "fn": 101,
+          "fp": 151,
+          "fpr": 0.0204996,
+          "precision": 0.671024,
+          "recall": 0.7530562,
+          "tn": 7215,
+          "tp": 308
+        },
+        "iforest": {
+          "f1": 0.6878681,
+          "fn": 117,
+          "fp": 148,
+          "fpr": 0.0200923,
+          "precision": 0.6636364,
+          "recall": 0.7139364,
+          "tn": 7218,
+          "tp": 292
+        },
+        "iforest_no_time": {
+          "f1": 0.688019,
+          "fn": 119,
+          "fp": 144,
+          "fpr": 0.0195493,
+          "precision": 0.6682028,
+          "recall": 0.7090465,
+          "tn": 7222,
+          "tp": 290
+        },
+        "rules": {
+          "f1": 0.7096774,
+          "fn": 101,
+          "fp": 151,
+          "fpr": 0.0204996,
+          "precision": 0.671024,
+          "recall": 0.7530562,
+          "tn": 7215,
+          "tp": 308
+        },
+        "rules_no_time": {
+          "f1": 0.7227488,
+          "fn": 104,
+          "fp": 130,
+          "fpr": 0.0176487,
+          "precision": 0.7011494,
+          "recall": 0.7457213,
+          "tn": 7236,
+          "tp": 305
+        },
+        "stage4": {
+          "f1": 0.5147679,
+          "fn": 104,
+          "fp": 471,
+          "fpr": 0.0639424,
+          "precision": 0.3930412,
+          "recall": 0.7457213,
+          "tn": 6895,
+          "tp": 305
+        },
+        "union": {
+          "f1": 0.6875,
+          "fn": 101,
+          "fp": 179,
+          "fpr": 0.0243008,
+          "precision": 0.6324435,
+          "recall": 0.7530562,
+          "tn": 7187,
+          "tp": 308
+        }
+      },
+      "repeated": {
+        "hybrid": {
+          "f1": 0.9684814,
+          "fn": 11,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9388889,
+          "tn": 0,
+          "tp": 169
+        },
+        "iforest": {
+          "f1": 0.9253731,
+          "fn": 25,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.8611111,
+          "tn": 0,
+          "tp": 155
+        },
+        "iforest_no_time": {
+          "f1": 0.9123867,
+          "fn": 29,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.8388889,
+          "tn": 0,
+          "tp": 151
+        },
+        "rules": {
+          "f1": 0.9684814,
+          "fn": 11,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9388889,
+          "tn": 0,
+          "tp": 169
+        },
+        "rules_no_time": {
+          "f1": 0.962536,
+          "fn": 13,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9277778,
+          "tn": 0,
+          "tp": 167
+        },
+        "stage4": {
+          "f1": 0.962536,
+          "fn": 13,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9277778,
+          "tn": 0,
+          "tp": 167
+        },
+        "union": {
+          "f1": 0.9684814,
+          "fn": 11,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9388889,
+          "tn": 0,
+          "tp": 169
+        }
+      },
+      "single": {
+        "hybrid": {
+          "f1": 0.7260638,
+          "fn": 92,
+          "fp": 114,
+          "fpr": 0.0167033,
+          "precision": 0.7054264,
+          "recall": 0.7479452,
+          "tn": 6711,
+          "tp": 273
+        },
+        "iforest": {
+          "f1": 0.7275281,
+          "fn": 106,
+          "fp": 88,
+          "fpr": 0.0128938,
+          "precision": 0.7463977,
+          "recall": 0.709589,
+          "tn": 6737,
+          "tp": 259
+        },
+        "iforest_no_time": {
+          "f1": 0.7239437,
+          "fn": 108,
+          "fp": 88,
+          "fpr": 0.0128938,
+          "precision": 0.7449275,
+          "recall": 0.7041096,
+          "tn": 6737,
+          "tp": 257
+        },
+        "rules": {
+          "f1": 0.7260638,
+          "fn": 92,
+          "fp": 114,
+          "fpr": 0.0167033,
+          "precision": 0.7054264,
+          "recall": 0.7479452,
+          "tn": 6711,
+          "tp": 273
+        },
+        "rules_no_time": {
+          "f1": 0.7414501,
+          "fn": 94,
+          "fp": 95,
+          "fpr": 0.0139194,
+          "precision": 0.7404372,
+          "recall": 0.7424658,
+          "tn": 6730,
+          "tp": 271
+        },
+        "stage4": {
+          "f1": 0.7046632,
+          "fn": 93,
+          "fp": 135,
+          "fpr": 0.0197802,
+          "precision": 0.6683047,
+          "recall": 0.7452055,
+          "tn": 6690,
+          "tp": 272
+        },
+        "union": {
+          "f1": 0.7260638,
+          "fn": 92,
+          "fp": 114,
+          "fpr": 0.0167033,
+          "precision": 0.7054264,
+          "recall": 0.7479452,
+          "tn": 6711,
+          "tp": 273
+        }
+      },
+      "spread": {
+        "hybrid": {
+          "f1": 0.9893238,
+          "fn": 3,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9788732,
+          "tn": 0,
+          "tp": 139
+        },
+        "iforest": {
+          "f1": 0.9820789,
+          "fn": 5,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9647887,
+          "tn": 0,
+          "tp": 137
+        },
+        "iforest_no_time": {
+          "f1": 0.9893238,
+          "fn": 3,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9788732,
+          "tn": 0,
+          "tp": 139
+        },
+        "rules": {
+          "f1": 0.9893238,
+          "fn": 3,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9788732,
+          "tn": 0,
+          "tp": 139
+        },
+        "rules_no_time": {
+          "f1": 0.9857143,
+          "fn": 4,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.971831,
+          "tn": 0,
+          "tp": 138
+        },
+        "stage4": {
+          "f1": 0.9558824,
+          "fn": 12,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.915493,
+          "tn": 0,
+          "tp": 130
+        },
+        "union": {
+          "f1": 0.9893238,
+          "fn": 3,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.9788732,
+          "tn": 0,
+          "tp": 139
+        }
+      },
+      "subtle": {
+        "hybrid": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "iforest": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "iforest_no_time": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "rules": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "rules_no_time": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "stage4": {
+          "f1": 0.1616162,
+          "fn": 83,
+          "fp": 0,
+          "fpr": null,
+          "precision": 1.0,
+          "recall": 0.0879121,
+          "tn": 0,
+          "tp": 8
+        },
+        "union": {
+          "f1": 0.0,
+          "fn": 91,
+          "fp": 0,
+          "fpr": null,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "unrelated_alerts": {
+      "hybrid": 0,
+      "iforest": 0,
+      "iforest_no_time": 0,
+      "rules": 0,
+      "rules_no_time": 0,
+      "stage4": 0,
+      "union": 0
+    }
+  },
+  "columns": [
+    "success",
+    "failure",
+    "blocked",
+    "targets",
+    "failed_targets",
+    "peak_failures",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "limit": 0.02,
+  "model": {
+    "contamination": "auto",
+    "max_samples": 256,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "random_state": 7951
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "python": "3.13.15",
+  "schema": 1,
+  "source": {
+    "cloud/detection.py": "634e3c4e5863fc8956da60179ba0687127a7194ae4da0a92554a847930f4a331",
+    "poc/compare.py": "1f7a2591dd290c1b63ba87633551ceb6dea4a047bd50d2773248f96934f2c2c5",
+    "poc/windows.py": "dde31dbb5e49e2ebff11fbff13e7edeefe4f27fc3f9cfdeef7ecc5afba8a09d1",
+    "telemetry.py": "b03111f21e346054d8cbb484a9af3ae94690223571dcd9fc6d138fa89d2ce5db"
+  },
+  "splits": {
+    "calibration": [
+      "2025-04-01",
+      28,
+      520139
+    ],
+    "test": [
+      "2025-08-01",
+      56,
+      917633
+    ],
+    "train": [
+      "2025-01-01",
+      42,
+      381527
+    ]
+  },
+  "thresholds": {
+    "hybrid": null,
+    "hybrid_rules": [
+      5,
+      4,
+      4,
+      99,
+      2
+    ],
+    "iforest": 0.6842807047,
+    "iforest_no_time": 0.7100070171,
+    "rules": [
+      5,
+      4,
+      4,
+      99,
+      2
+    ],
+    "rules_no_time": [
+      5,
+      4,
+      99,
+      99,
+      2
+    ],
+    "stage4": [
+      5,
+      5,
+      3,
+      10,
+      99
+    ]
+  },
+  "training": {
+    "attacks": 0,
+    "fingerprint": "c3649945aac7dd99aa438c80a941289d106ee09710cbb3ff5781fe551f369021",
+    "intended": 27170,
+    "late": 659,
+    "n": 12096,
+    "observed": 25778,
+    "per_hour": [
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ],
+      [
+        504,
+        0
+      ]
+    ],
+    "proxy_only": 653,
+    "quarantined": 80,
+    "unseen": 436,
+    "unseen_attacks": 0
+  }
+}
