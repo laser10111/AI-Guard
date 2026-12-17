@@ -1,4 +1,6 @@
-# Stage 1 PoC + Edge + Cloud (direct dependencies).
+# Numerical versions are part of the frozen observer protocol.
+numpy==2.5.5
+scipy==1.18.1
 scikit-learn==1.10.0
 fastapi==0.167.0
 uvicorn==0.56.0

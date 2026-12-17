@@ -5,7 +5,7 @@ import hmac
 import sqlite3
 import time
 from collections import deque
-from contextlib import closing
+from contextlib import asynccontextmanager, closing, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -29,6 +29,7 @@ class Ledger:
         with closing(self.connect()) as db:
             db.executescript(SCHEMA)
             db.executescript("""
+                CREATE INDEX IF NOT EXISTS by_signal_stamp ON login_signals(stamp);
                 CREATE TABLE IF NOT EXISTS errors (reason TEXT PRIMARY KEY, total INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS events (
                     source_id TEXT NOT NULL, event_id TEXT NOT NULL,
@@ -97,13 +98,28 @@ class Ledger:
         return totals, recent
 
 
-def create_collector(path, tokens):
+@asynccontextmanager
+async def shadow_lifespan(app):
+    from cloud.shadow import observe
+
+    app.state.shadow = {"status": "starting"}
+    worker = asyncio.create_task(observe(app))
+    try:
+        yield
+    finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
+
+
+def create_collector(path, tokens, *, shadow=False):
     require(tokens.keys() == SOURCES.keys() and len(set(tokens.values())) == len(SOURCES))
     for value in tokens.values():
         require(isinstance(value, str) and len(value) == 64
                 and all(c in "0123456789abcdef" for c in value))
     credentials = {name: "Bearer " + value for name, value in tokens.items()}
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
+                  lifespan=shadow_lifespan if shadow else None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     ledger = app.state.ledger = Ledger(path)
     app.state.expired = ledger.error_counts().get("outside_window", 0)

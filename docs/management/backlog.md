@@ -123,7 +123,7 @@ Gałąź: `stage-05-ml`
 | AG-042 | Przygotowanie cech wejściowych | P0 | DONE |
 | AG-043 | Podział danych treningowych i testowych | P0 | DONE |
 | AG-044 | Trening Isolation Forest | P0 | DONE |
-| AG-045 | Integracja modelu z API | P0 | TODO |
+| AG-045 | Integracja modelu z API | P0 | IN PROGRESS |
 | AG-046 | Pomiar metryk jakości | P0 | DONE |
 | AG-047 | Porównanie ML z klasycznymi regułami | P0 | DONE |
 | AG-048 | Dokumentacja danych i modelu | P0 | DONE |

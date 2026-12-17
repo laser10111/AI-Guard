@@ -2,6 +2,7 @@
 import asyncio
 import json
 from contextlib import closing
+from datetime import datetime, timedelta
 import re
 import secrets
 import ssl
@@ -13,6 +14,7 @@ import httpx
 
 from cloud.__main__ import export
 from cloud.main import Ledger
+from cloud.shadow import closed_end, evaluate, load_model
 from edge.store import Store
 
 
@@ -85,6 +87,24 @@ def main(lab):
     print("PASS: five synthetic F05 decisions over HTTPS generated one repeated-target alert")
     print("PASS: verified peer isolation, Host, mTLS, proxy rejection telemetry")
     print("PASS: verified TLS, Nginx, two sources, correlation, re-export, minimization")
+
+    # Simulate the end of each slot for a snapshot of decisions sent over actual TLS.
+    expected = {}
+    with closing(ledger.connect()) as db:
+        for peer, stamp, received in db.execute("""
+            SELECT s.peer, s.stamp, e.received_at FROM login_signals s
+            JOIN events e ON e.event_id=s.id AND e.source_id='edge-auth-local'
+        """):
+            instant = datetime.fromisoformat(stamp)
+            end = closed_end(instant) + timedelta(minutes=5)
+            if instant <= datetime.fromisoformat(received) < end:
+                expected.setdefault(end, set()).add(peer)
+    model = load_model()
+    assert expected
+    for end, peers in expected.items():
+        summary = evaluate(ledger.path, model, end)
+        assert summary["status"] == "ok" and summary["clients"] == len(peers)
+    print("PASS: shadow evaluation matched visible clients after HTTPS export")
 
 
 if __name__ == "__main__":
