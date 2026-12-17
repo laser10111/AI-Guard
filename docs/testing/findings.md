@@ -34,3 +34,7 @@ Oceny dotyczą lokalnego laboratorium. Potencjalny skutek zmiany konta jest wię
 ## ML-01 · 15.12.2026 · otwarte ograniczenie detekcji
 
 Krótkie serie są trudne do odróżnienia od pomyłek. Reguły po kalibracji wykryły 3 ze 188 takich okien, las 0. Nie zmieniono progów po teście. Kolejny eksperyment wymaga osobnego zbioru. ML-02 · fałszywe alarmy przy współdzielonym adresie. Sprawdzić ponownie przed integracją. [Szczegóły](../machine-learning/ml-evaluation.md).
+
+## D5-01 · 17.12.2026 · niski · zamknięte
+
+W testach nowego obserwatora zamknięcie wyjścia konsoli powodowało BrokenPipeError i propagację wyjątku przy zamknięciu FastAPI. Publikacja agregatu działa teraz poza pętlą HTTP. Problemy z wyjściem oznaczamy lokalnie jako `output=unavailable`. Retest `test_console_failure_keeps_observer_running` i pełna regresja PASS.

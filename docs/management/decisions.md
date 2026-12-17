@@ -39,3 +39,8 @@
 ## 15.12.2026 · eksperyment offline
 
 - ADR-023. Porównujemy oddzielnie obecne reguły, reguły po kalibracji, Isolation Forest oraz ich połączenie. [Pomiar](../machine-learning/ml-evaluation.md) nie uzasadnia automatycznego dodawania alarmów lasu. Zachowujemy aktualną konfigurację Cloud. Ewentualna ocena modelu w tle wymaga odrębnej integracji, kontroli zasobów i niezależnej walidacji.
+
+## 17.12.2026 · AG-045
+
+- ADR-024. Model ocenia w tle wyłącznie zapisane decyzje. Zachowano dotychczasowy kontrakt API oraz działanie reguł. Wynik dostępny lokalnie w zagregowanej postaci, bez blokad, z opcją wyłączenia przez powrót do zwykłego uruchomienia kolektora. Dodatkowe 74 fałszywe alarmy na 1 nowe wykrycie w teście nie uzasadniają prostego złączenia metod.
+- ADR-025. Stały protokół i syntetyczny trening w pamięci na starcie zastępują dystrybucję binarnego modelu. Koszt ponownego przygotowania lasu akceptujemy w laboratorium. Uruchomienie obserwacji jest opcjonalne.

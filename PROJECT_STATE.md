@@ -1,4 +1,14 @@
-# AI Guard · v0.3.0 · 15.12.2026
+# AI Guard · v0.4.0 · 17.12.2026
+
+**Etap 5 · AG-041–049 · Security Gate PASS dla opcjonalnego obserwatora 9dbae23.** [Audyt](docs/security/audits/stage-05.md) · [dowody](docs/evidence/stage-05/verification.md) · [CI Windows i Linux](https://github.com/laser10111/AI-Guard/actions/runs/50102333586).
+
+Cloud może oceniać ostatnie zamknięte okno UTC po włączeniu opcji `--shadow`. Wyniki to lokalne agregaty. W aplikacji nadal alarmują reguły. [Pokaz na dwóch klientach](docs/machine-learning/shadow.md) · [ocena na 16 128 oknach](docs/machine-learning/ml-evaluation.md). Las uzyskał 66,58% Recall wobec 71,28% dla reguł po kalibracji. Nie zmieniono progów po teście.
+
+Windows lokalnie i w CI 120 testów oraz 18 podprzypadków PASS, Linux 119 oraz 18 PASS i jedno pominięcie. Pokrycie Windows 89%, cloud/shadow.py 100%. D5-01 poprawiono. Lokalny pip-audit BLOCKED, obie platformy w CI PASS. Kontrole zapisanego wcześniej 326bbef także zakończyły się powodzeniem w [przebiegu 49599799617](https://github.com/laser10111/AI-Guard/actions/runs/49599799617).
+
+Przy wznowieniu sprawdź stan PR z stage-05-ml do develop i najnowsze CI. Termin prezentacji etapów 4–5 to 16.01.2027. Nie rozpoczynać etapu 6 ani nie modyfikować main bez zgody. Zachować dane historyczne oraz protokół testu. Nowe hipotezy wymagają nowego zbioru.
+
+## Historia etapu 5 · 15.12.2026
 
 **Etap 5 · porównanie offline na stage-05-ml od develop 42389df · etap w toku.** [Wyniki](docs/machine-learning/ml-evaluation.md) · [odtworzenie i testy](docs/evidence/stage-05/verification.md) · [audyt częściowy](docs/security/audits/stage-05.md).
 

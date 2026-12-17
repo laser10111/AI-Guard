@@ -68,3 +68,7 @@ Dowody kontroli opisuje [raport](audits/stage-02.md). Ochrona proxy i Cloud pozo
 ## Etap 5 · analiza offline
 
 Granica zaufania obejmuje sprawdzony kod generatora, lokalne zależności i protokół Git. S/T dotyczą podstawienia źródła lub modyfikacji danych. Brak zewnętrznego treningu, wersjonowanie oraz kontrola skrótów ograniczają ryzyko. R ograniczamy przez zapis konfiguracji przed testem. Dla I rozdzielamy etykiety od cech i publikujemy tylko agregaty. D ograniczają stałe rozmiary próby i liczby drzew. Dla E wykluczono import binarnych modeli oraz przyznawanie uprawnień na podstawie predykcji. Integracja API wymaga osobnego przeglądu.
+
+## Etap 5 · obserwacja w Cloud
+
+S i T ograniczają uwierzytelnienie F05, przekazywanie wyłącznie zatwierdzonych danych oraz kontrola pochodzenia modelu względem kodu w Git. R pozostaje ograniczeniem, bo nie utrwalamy predykcji. Dla I nie udostępniamy agregatów przez HTTP. D ograniczają stałe okna, indeks, limit odczytu oraz pomijanie nadmiarowych okien. E ogranicza brak funkcji decyzyjnych i brak deserializacji binarnych modeli. Proces nadal ma uprawnienia kolektora. Połączenie SQLite tylko do odczytu nie stanowi izolacji procesowej.

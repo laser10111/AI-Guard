@@ -12,7 +12,7 @@ W wersji 0.1.0 wdrożono C02 i C03 w laboratorium, C09 działa jako osobny ekspe
 | C06 | Cloud / FastAPI | Walidacja, autoryzacja źródeł, deduplikacja, panel admina | Prywatna sieć Cloud | 3, 6 |
 | C07 | SQLite Cloud | Zdarzenia, konta administratorów, alerty i audyt | Tylko proces Cloud; niezależny wolumen | 3 |
 | C08 | Reguły / Python | Liczba nieudanych logowań, godzina i częstość | Cloud; okna czasowe, bez automatycznych blokad | 4 |
-| C09 | Isolation Forest / scikit-learn | Ocena tych samych okien, porównanie metryk | Offline PoC teraz; integracja dopiero w 5 | 1, 5 |
+| C09 | Isolation Forest / scikit-learn | Ocena tych samych okien, porównanie metryk | Opcjonalna analiza zamkniętych okien w Cloud | 1, 5 |
 | C10 | Panel / Jinja2, HTML, Bootstrap, Chart.js | Zdarzenia i alerty tylko dla admina | Cloud przez proxy; zasoby lokalne | 6 |
 | C11 | Docker Compose, Pytest, CI | Odtwarzanie labu i kontrole zmian | Osobny projekt testowy, bez socketu Docker w kontenerach | 1: testy PoC; 7: infrastruktura |
 
@@ -43,4 +43,8 @@ C04 korzysta ze wspólnej obsługi kolejki w edge/queue.py. C10 pozostaje w plan
 
 ## Etap 4 · AG-035–038
 
-C08 działa w `cloud/detection.py`. C07 przechowuje `events`, indeksowane dane wejściowe `login_signals` oraz `alerts`. C06 wywołuje reguły po sprawdzeniu spójności paczki. `Ledger.recent_alerts` zwraca do czterech par kod reguły i czas zdarzenia. Wybiera ostatnie według czasu detekcji, w razie remisu najpierw wyższy priorytet. Widok w `edge_demo.py` jest dostępny po autoryzacji administratora w pokazie. C09 i C10 pozostają odpowiednio w etapach 5 i 6.
+C08 działa w `cloud/detection.py`. C07 przechowuje `events`, indeksowane dane wejściowe `login_signals` oraz `alerts`. C06 wywołuje reguły po sprawdzeniu spójności paczki. `Ledger.recent_alerts` zwraca do czterech par kod reguły i czas zdarzenia. Wybiera ostatnie według czasu detekcji, w razie remisu najpierw wyższy priorytet. Widok w `edge_demo.py` jest dostępny po autoryzacji administratora w pokazie. C09 opisano poniżej. C10 pozostaje w planie na etap 6.
+
+## Etap 5 · AG-045
+
+`cloud/shadow.py` realizuje C09, korzystając z generatora treningu i agregacji z `poc/windows.py`. C07 ma indeks czasu `by_signal_stamp`. C06 udostępnia wyłącznie dotychczasowe API zapisu. C09 podaje lokalną statystykę.

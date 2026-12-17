@@ -46,3 +46,31 @@ Sprawdź wersję po pierwszym poleceniu. Drugie tworzy środowisko projektu, trz
 | [GitHub Actions dla zamrożonego kodu](https://github.com/laser10111/AI-Guard/actions/runs/49598652160) | Windows 109 i 18 PASS. Linux 108 i 18 PASS, 1 pominięty, 67% pokrycia. Oba audyty zależności bez znanych podatności. Linux potwierdził higienę repozytorium i integrację TLS z Nginx oraz Cloud. |
 
 CI uruchamia testy regresji oraz historyczny PoC. Powtórzenie całego nowego eksperymentu w dokładnym środowisku wykonano lokalnie. Zakres coverage obejmuje edge, cloud, edge_demo, telemetry, storage, poc i scripts. Wynik weryfikacji dotyczy odtwarzalności i poprawności technicznej, nie potwierdza przewagi ML.
+
+## Integracja AG-045 · 17.12.2026
+
+[Wersja kodu 9dbae23](https://github.com/laser10111/AI-Guard/commit/9dbae231c4de07b939c141e79b35aecf27da5e1a) · [GitHub Actions](https://github.com/laser10111/AI-Guard/actions/runs/50102333586) · [Instrukcja pokazu](../../machine-learning/shadow.md)
+
+Wykonano na Windows, Python 3.13.15, w tej samej kopii Work i na tej samej gałęzi co powyżej. W PowerShell pierwsze polecenie uruchamia pokaz w pamięci, drugie dziewięć testów obserwacji, a dwa ostatnie pełną regresję i raport pokrycia. Oczekiwane wyniki dla tej wersji podano pod poleceniami.
+
+```powershell
+.\.venv\Scripts\python.exe -E -X utf8 -m scripts.demo_shadow
+.\.venv\Scripts\python.exe -E -X utf8 -m pytest -q tests/test_shadow.py
+.\.venv\Scripts\python.exe -E -X utf8 -m coverage run --source=edge,cloud,edge_demo,telemetry,storage,poc,scripts -m pytest -q -rs --tb=short
+.\.venv\Scripts\python.exe -E -X utf8 -m coverage report
+```
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Pokaz przez FastAPI w pamięci | 9 decyzji, 2 klientów, 1 alert reguł, 1 nietypowe okno według lasu, 0 spóźnień i 0 rozbieżności zegara |
+| Odtworzenie `poc.compare verify` | PASS. Nie zmieniano testu, cech ani progów |
+| Regresja po naprawie D5-01 | 9/9 testów integracji PASS. Łącznie 120 testów i 18 podprzypadków PASS w 67,29 s |
+| Pokrycie instrukcji Windows | 89% razem, 100% cloud/shadow.py oraz cloud/detection.py, 99% cloud/main.py |
+| Dostęp i powtórzenia | 401 bez tokenu, 404 dla próby pobrania statystyki. Cztery współbieżne dostawy dostały 204 i właściwy skrót. W bazie 9 zdarzeń i 1 alert mimo błędu ML |
+| Granice | 4096 sygnałów i 512 klientów obsłużone w jednej macierzy z zastępczym modelem. Kolejny sygnał powoduje pominięcie okna. Przekroczenie limitu klientów sprawdzono przy obniżonym limicie |
+| Lokalnie | Ruff i pip check PASS. Bandit 0 średnich i wysokich, 5 niskich w istniejącym kodzie. Higiena 106 plików i 276 historycznych obiektów PASS przed dopisaniem dokumentacji. pip-audit BLOCKED, PermissionError 13 |
+| CI Linux | 119 testów i 18 podprzypadków PASS, 1 pominięty, 72% pokrycia. Audyt zależności, higiena, TLS, Nginx i eksport do Cloud PASS. Dla zapisu po HTTPS potwierdzono poprawną liczbę widocznych klientów w ocenie ML przy symulowanym końcu okna |
+
+Nie mierzono przepustowości produkcyjnej. Pełnego cyklu działającego kolektora z naturalnym upływem kolejnych pięciu minut i włączonym ML nie sprawdzano przez sieć. Testy rozdzielają cykl FastAPI w pamięci, rzeczywisty eksport po TLS oraz ocenę zapisanych danych.
+
+CI Windows dla 9dbae23 zakończyło się pomyślnie. Wykonano 120 testów i 18 podprzypadków oraz kontrolę TLS na loopback. Na obu platformach `pip-audit --strict` nie zgłosił znanych podatności w badanym zestawie. Wynik dotyczy chwili wykonania kontroli.

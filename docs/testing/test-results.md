@@ -39,3 +39,7 @@ Windows Work 84 testy i 18 podprzypadków PASS, 87% instrukcji. CI Windows 84 + 
 ## T-ML · 15.12.2026
 
 Lokalnie 111 testów i 18 podprzypadków PASS na Windows, w tym 9 testów porównania i dowodów. Pokrycie instrukcji 89%. [Dowody](../evidence/stage-05/verification.md) i [wynik porównania](../machine-learning/ml-evaluation.md). Hipoteza korzyści z ML względem skalibrowanych reguł nie uzyskała potwierdzenia.
+
+## T-ML-API · 17.12.2026
+
+[Dowody](../evidence/stage-05/verification.md) · [CI 9dbae23](https://github.com/laser10111/AI-Guard/actions/runs/50102333586). Windows lokalnie i w CI 120 testów i 18 podprzypadków PASS. Linux 119 i 18 PASS, 1 pominięty. Pokrycie instrukcji Windows 89%, Linux 72%. Przepływ danych po HTTPS sprawdzony w CI Linux. D5-01 zamknięte po ponownym teście.

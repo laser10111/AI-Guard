@@ -1,6 +1,6 @@
 # Przepływy danych i kontrakt zdarzeń
 
-W etapie 3 sprawdzono F01–F06. Etap 4 wdraża część regułową F07–F08. ML i panel F09–F10 pozostają w planie.
+W etapie 3 sprawdzono F01–F06. Etap 4 wdraża część regułową F07–F08. Etap 5 dodaje opcjonalną ocenę ML do F07. Panel F09–F10 pozostaje w planie.
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,9 @@ flowchart TD
   PROXY["Proxy Edge"] -->|"F04: minimalny log HTTP"| OUT
   OUT -->|"F05: HTTPS i token źródła"| COL["Kolektor Cloud"]
   COL -->|"F06: zwalidowany zapis"| EVENTS["Baza zdarzeń"]
-  EVENTS -->|"F07: okna i cechy"| ANALYSIS["Reguły i ML"]
+  EVENTS -->|"F07: okna ruchome"| ANALYSIS["Reguły"]
+  EVENTS -->|"F07: zamknięte okna"| IF["Isolation Forest"]
+  IF -->|"Agregat bez identyfikatorów"| LOCAL["Lokalna konsola Cloud"]
   ANALYSIS -->|"F08: alert i uzasadnienie"| ALERTS["Baza alertów"]
   EVENTS -->|"F09: autoryzowany odczyt"| PANEL["Panel"]
   ALERTS -->|"F09: autoryzowany odczyt"| PANEL
@@ -26,7 +28,7 @@ flowchart TD
 | F05 | Paczka zdarzeń, tożsamość usługi | TLS z weryfikacją CA, osobny token na źródło, limit rozmiaru | T-API-01..04 |
 | F06 | Zdarzenie z server-side `received_at` | Unikalność `(source_id,event_id)`, transakcja, odrzucenie nieznanych pól | T-API-02..03 |
 | F07 | Liczniki z okien 5 minut | Brak haseł, stała definicja cech, oddzielenie danych oceny | T-ML-01..03 |
-| F08 | Identyfikator alertu, metoda, score, wersja modelu/reguł | Dane wejściowe traktowane jako niezaufany tekst | T-DET-01, T-UI-01 |
+| F08 | Identyfikator alertu, reguła, priorytet, wersja reguł | Dane wejściowe traktowane jako niezaufany tekst | T-DET-01, T-UI-01 |
 | F09–10 | Filtrowane zdarzenia/alerty i sesja administratora | RBAC po stronie serwera, kodowanie HTML, CSRF, limity zapytań | T-UI-01..03 |
 
 ## Minimalny kontrakt F05 (wersja 1)
@@ -111,3 +113,7 @@ Okno ruchome to (t − 300 s, t]. Czas t pochodzi ze zdarzenia, nie z zegara odb
 F08 tworzy UUID, wersję metody `rules-1`, kod reguły, priorytet 1–3, pseudonim klienta, opcjonalny pseudonim konta, pierwszy i ostatni czas dowodu, czas odebrania paczki wyzwalającej oraz listę 3–10 identyfikatorów źródłowych. Kod reguły i jej wersja określają uzasadnienie. Priorytet jest kolejnością przeglądu, nie prawdopodobieństwem. Zapisane czasy i dowody są migawką chwili wykrycia. Nie przeliczamy historii sprzed wdrożenia.
 
 [Reguły, przykłady i ograniczenia](../security/audits/stage-04.md). Ruchome alerty operacyjne nie zastępują niepokrywających się okien oceny AG-082. Przed porównaniem metod w etapie 5 obie trzeba ocenić na tych samych oknach i danych dostępnych do chwili decyzji.
+
+## Etap 5 · obserwacja F07
+
+Złączenie `login_signals` z `events` po identyfikatorze i źródle umożliwia sprawdzenie czasu odbioru. Obserwator korzysta z widocznych decyzji jednego pseudonimu w zakończonym oknie UTC. Na wejściu modelu pozostają wyłącznie liczniki i czas. F08 obejmuje wyłącznie reguły. [Szczegóły](../machine-learning/shadow.md).

@@ -108,3 +108,7 @@ flowchart TD
 ```
 
 Błąd zapisu alertu wycofuje transakcję i daje 503. Dopiero po potwierdzeniu eksporter usuwa pozycje z kolejki.
+
+## Etap 5 · analiza opcjonalna
+
+`create_collector(..., shadow=True)` uruchamia pojedyncze zadanie powiązane z cyklem życia FastAPI. Po zapisie F05 niezależny obserwator czyta bazę tylko do odczytu. Przetwarzanie modelu odbywa się poza pętlą HTTP i poza transakcją. Nie zmieniono odpowiedzi 204 z potwierdzeniem skrótu ani schematu alertu. [Opis i ograniczenia](../machine-learning/shadow.md).

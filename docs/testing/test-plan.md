@@ -63,3 +63,7 @@ Sprawdzić dostępność po sukcesach i błędach z różnych źródeł, brak po
 ## T-ML · etap 5
 
 Weryfikować rozdzielenie okresów i cech, odtwarzalność, wyniki Edge oraz F05, duplikaty, kwarantannę, opóźnienie, zgodność z detekcją Cloud i koszt alarmów. Sprawdzić odmowę treningu na oznaczonych incydentach, zgodność protokołu i wykrycie zmiany wyników. [Kryteria i odtworzenie](../evidence/stage-05/verification.md).
+
+## T-ML-API · AG-045, AG-049
+
+Odtworzyć pokaz FastAPI na dwóch klientach. Sprawdzić domyślne wyłączenie, granice czasu i liczby danych, spóźnienia, niespójny zegar, powtórzenia, awarie modelu i konsoli, podmianę protokołu i brak odczytu HTTP. Cztery współbieżne dostawy mają zachować pojedynczy zapis i prawidłowe potwierdzenie. W CI porównać liczbę klientów po eksporcie HTTPS z widocznymi w oknach.

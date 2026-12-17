@@ -123,13 +123,13 @@ Gałąź: `stage-05-ml`
 | AG-042 | Przygotowanie cech wejściowych | P0 | DONE |
 | AG-043 | Podział danych treningowych i testowych | P0 | DONE |
 | AG-044 | Trening Isolation Forest | P0 | DONE |
-| AG-045 | Integracja modelu z API | P0 | IN PROGRESS |
+| AG-045 | Integracja modelu z API | P0 | DONE |
 | AG-046 | Pomiar metryk jakości | P0 | DONE |
 | AG-047 | Porównanie ML z klasycznymi regułami | P0 | DONE |
 | AG-048 | Dokumentacja danych i modelu | P0 | DONE |
-| AG-049 | Audyt, poprawki i retest | P0 | AUDIT |
+| AG-049 | Audyt, poprawki i retest | P0 | DONE |
 
-[Porównanie offline](../machine-learning/ml-evaluation.md) zakończono. AG-045 i końcowy audyt integracji pozostają otwarte.
+[Porównanie offline](../machine-learning/ml-evaluation.md) zakończono. [Obserwator AG-045](../machine-learning/shadow.md) i [audyt AG-049](../security/audits/stage-05.md) zakończone w zakresie laboratoryjnym.
 
 ## 7. Etap 6 – Dashboard administratora
 

@@ -19,3 +19,7 @@ Autor odpowiada za własną prezentację i objaśnienie decyzji. Nie deklarujemy
 ## 15.12.2026 · AG-041–044, AG-046–049
 
 Autor zlecił sprawdzenie, czy ML poprawia wykrywanie. AI przygotowała generator, porównanie, testy, interpretację i przegląd bezpieczeństwa zakresu offline. Weryfikacja interpretacji przez autora i decyzja o użyciu API pozostają otwarte.
+
+## 17.12.2026 · AG-045, AG-049
+
+Po poleceniu kontynuacji AI zaimplementowała opcjonalny tryb obserwacji, scenariusz demonstracyjny, testy i poprawkę D5-01 oraz przygotowała dokumentację. Autor odpowiada za samodzielne omówienie metody i ocenę przydatności na prezentacji.

@@ -65,3 +65,7 @@ Poniższe wpisy aktualizują ocenę etapu 3 dla laboratoryjnego MVP. Właścicie
 | ML-01. Niska wykrywalność krótkich serii i brak ciągłości klienta | 3 × 2 | Autor, etap 5. Ograniczyć wnioski do eksperymentu, zbadać historię z minimalizacją danych w nowym teście. |
 | ML-02. Nadmiar alarmów przy NAT oraz różnice rozkładu danych | 2 × 2 | Autor, AG-045. Zachować rozdzielenie alarmów i blokad, oceniać podgrupy. |
 | ML-03. Zmienione dane lub model | 1 × 3 | Autor, AG-049. Brak importu modelu. Przed API zweryfikować pochodzenie artefaktu, koszty obliczeń i zachowanie w razie awarii. |
+
+## 17.12.2026 · pozostałe ryzyko po AG-045
+
+ML-01 i ML-02 pozostają ograniczeniami jakości. ML-03 ograniczono przez kontrolę protokołu, źródeł, wersji i treningu oraz brak importu modelu. Ryzyko pominięcia okna po przeciążeniu, restarcie, rozbieżności zegarów lub w trakcie zapisu wynosi 2 × 2. W labie akceptujemy niepełną statystykę przy zachowaniu niezależnych alertów reguł. Autor sprawdzi retencję, izolację usług, opóźnienia i odtwarzanie w AG-083–085 przed trwałym wdrożeniem.
