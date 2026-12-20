@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% macro pager(group, key, other, other_page) %}
+<nav aria-label="{{ 'Strony logowań' if key == 'page' else 'Strony alertów' }}">
+{% if group.page > 1 %}<a href="/?hours={{ hours }}&amp;kind={{ kind }}&amp;{{ key }}={{ group.page-1 }}&amp;{{ other }}={{ other_page }}">← Wstecz</a>{% endif %}
+<span>{{ group.page }} / {{ group.pages }}</span>
+{% if group.page < group.pages %}<a href="/?hours={{ hours }}&amp;kind={{ kind }}&amp;{{ key }}={{ group.page+1 }}&amp;{{ other }}={{ other_page }}">Dalej →</a>{% endif %}
+</nav>
+{% endmacro %}
+{% block menu %}
+<form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="exit">Wyloguj</button></form>
+{% endblock %}
+{% block main %}
+<div class="heading"><div><h1>Przegląd logowań</h1><p>Stan na {{ now }} UTC</p></div>
+<div class="tools"><form method="get" action="/">
+<label>Okres<select name="hours">{% for i, label in [(1,'1 godzina'),(24,'24 godziny'),(168,'7 dni')] %}
+<option value="{{ i }}" {% if hours == i %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Lista logowań<select name="kind">{% for value, text in kinds.items() %}
+<option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+<button>Odśwież</button></form>
+<form action="/report?hours={{ hours }}&amp;kind={{ kind }}" method="post">
+<input type="hidden" name="csrf" value="{{ export_csrf }}"><button class="outline">Pobierz JSON</button></form></div></div>
+<section class="stats box" aria-label="Wszystkie logowania w okresie">
+{% for label,n,tone in [('Próby logowania',count,'total'),('Sukcesy',report.logins.login_success,'login_success'),('Odmowy',report.logins.login_failure,'login_failure'),('Ograniczone',report.logins.login_throttled,'login_throttled'),('Alerty reguł',alerts.total,'alarm')] %}
+<div><span>{{ label }}</span><strong class="{{ tone }}">{{ n }}</strong></div>
+{% endfor %}</section>
+<div class="grid">
+<section class="box"><h2>Aktywność <small>Wszystkie próby</small></h2>
+<div class="chart">{% for at,n,height in chart %}
+<div title="{{ at.strftime('%d.%m %H:%M') }} UTC · {{ n }} prób">
+<b>{{ n }}</b><svg viewBox="0 0 30 100" preserveAspectRatio="none" aria-hidden="true">
+<rect width="30" y="{{ 100-height }}" height="{{ height }}" rx="2"/></svg>
+<time>{{ at.strftime('%d.%m' if hours==168 else '%H:%M') }}</time></div>
+{% endfor %}</div>
+</section>
+<section class="box"><h2>Isolation Forest <small>ML</small></h2>
+{% if shadow and shadow.status == 'ok' %}
+<p class="live">Nietypowe okna klientów <b>{{ shadow.unusual }} / {{ shadow.clients }}</b> · {{ shadow.end_utc[11:16] }} UTC</p>
+{% elif shadow %}<p>Brak pomiaru · {{ shadow.status }}</p>
+{% else %}<p>Obserwacja na żywo wyłączona</p>{% endif %}
+<table><caption>Test syntetyczny · 787 incydentów</caption><thead><tr><th>Metoda</th><th>Wykryto</th><th>Fałszywe</th></tr></thead>
+<tbody>{% for method,recall,fp in benchmark %}<tr><td>{{ method }}</td><td>{{ recall }}%</td><td>{{ fp }}</td></tr>{% endfor %}</tbody></table>
+</section>
+<section class="box"><h2>Logowania <small>{{ events.total }} wyników</small></h2>
+<table><thead><tr><th>Czas zdarzenia · UTC</th><th>Wynik</th></tr></thead>
+<tbody>{% for stamp, code in events.rows %}<tr><td><time>{{ stamp }}</time></td><td><span class="dot {{ code }}">{{ kinds[code] }}</span></td></tr>
+{% else %}<tr><td colspan="2">Brak logowań dla tego filtra.</td></tr>{% endfor %}</tbody></table>
+{{ pager(events,'page','alerts',alerts.page) }}</section>
+<section class="box"><h2>Alerty reguł <small>{{ alerts.total }} w okresie</small></h2>
+{% for stamp,label,priority in alerts.rows %}
+<div class="notice"><span class="level l{{ priority }}">{{ priority }}</span><div>{{ label }}<time>{{ stamp }} UTC</time></div></div>
+{% else %}<p>Brak alertów w tym okresie.</p>{% endfor %}
+{% if alerts.total %}<p>Priorytet od 1 do 3. Najwyższy ma wartość 3.</p>{% endif %}
+{{ pager(alerts,'alerts','page',events.page) }}</section>
+</div>
+<footer>AI Guard · Cloud &nbsp; / &nbsp; Okres dotyczy całego panelu poza ML. Filtr wyniku zawęża listę logowań.</footer>
+{% endblock %}

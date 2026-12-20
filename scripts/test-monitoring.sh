@@ -40,3 +40,17 @@ curl --noproxy '*' --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 \
   --silent --fail --show-error --cacert "$lab/certs/web-cert.pem" \
   "https://127.0.0.1:8444/login" -o /dev/null
 PYTHONPATH=. python tests/cloud_https.py "$lab"
+
+# Read the events just exported by the isolated Nginx lab through the separate panel.
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+  -keyout "$lab/certs/panel-key.pem" -out "$lab/certs/panel-cert.pem" \
+  -subj '/CN=panel' -addext 'subjectAltName=IP:127.0.0.2' \
+  -addext 'basicConstraints=critical,CA:FALSE' -addext 'extendedKeyUsage=serverAuth' 2>"$lab/panel.log"
+python -c 'from cloud.panel import PanelStore; import sys; PanelStore(sys.argv[1])' \
+  "$lab/runtime/panel/identity.sqlite3"
+python -m cloud.panel --lab "$lab" serve --shadow &
+pids+=("$!")
+curl --noproxy '*' --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 \
+  --silent --fail --show-error --cacert "$lab/certs/panel-cert.pem" \
+  "https://127.0.0.2:9446/login" -o /dev/null
+PYTHONPATH=. python tests/panel_https.py "$lab"

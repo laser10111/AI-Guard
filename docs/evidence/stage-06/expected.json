@@ -1,0 +1,18 @@
+{
+  "alerts": 3,
+  "by_rule": {
+    "night": 0,
+    "repeated": 1,
+    "spread": 1,
+    "volume": 1
+  },
+  "event_filter": "all",
+  "from_utc": "2026-12-19T17:00:00+00:00",
+  "logins": {
+    "login_failure": 19,
+    "login_success": 122,
+    "login_throttled": 10
+  },
+  "matching_events": 151,
+  "to_utc_exclusive": "2026-12-20T17:00:00+00:00"
+}

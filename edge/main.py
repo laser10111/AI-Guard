@@ -75,11 +75,11 @@ def same_origin(request):
     return len(hosts) == 1 and request.headers.getlist("origin") == [f"https://{hosts[0]}"]
 
 
-def login_page(error="", status=200, csrf=None):
+def login_page(error="", status=200, csrf=None, *, cookie=CSRF_COOKIE, templates=TEMPLATES):
     csrf = csrf if valid_token(csrf) else secrets.token_urlsafe(32)
-    response = HTMLResponse(TEMPLATES.get_template("login.html").render(csrf=csrf, error=error),
+    response = HTMLResponse(templates.get_template("login.html").render(csrf=csrf, error=error),
                             status_code=status)
-    set_cookie(response, CSRF_COOKIE, csrf, 600)
+    set_cookie(response, cookie, csrf, 600)
     return response
 
 
@@ -91,10 +91,15 @@ def logout_csrf(token):
     return digest("logout:" + token)
 
 
-def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_proxy=False):
-    store = Store(db_path)
+def auth_app(store, allowed_hosts, *, session_cookie, csrf_cookie, templates,
+             behind_proxy=False, lifespan=None, redirect_slashes=True):
+    """Reuse authentication controls while keeping app-specific identities separate."""
+    def sign_in(*args, **kwargs):
+        return login_page(*args, **kwargs, cookie=csrf_cookie, templates=templates)
+
     auth_slots = threading.BoundedSemaphore(2)
-    app = FastAPI(title="AI Guard Edge", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="AI Guard Edge", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan,
+                  redirect_slashes=redirect_slashes)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
     app.state.store = store
 
@@ -140,7 +145,7 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_prox
 
     @app.get("/login")
     async def show_login(request: Request):
-        return login_page(csrf=request.cookies.get(CSRF_COOKIE))
+        return sign_in(csrf=request.cookies.get(csrf_cookie))
 
     def authenticate_limited(username, password, peer, request_id, previous):
         if not auth_slots.acquire(blocking=False):
@@ -152,10 +157,10 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_prox
 
     @app.post("/login")
     async def login(request: Request):
-        if not same_origin(request) or not valid_token(request.cookies.get(CSRF_COOKIE)):
+        if not same_origin(request) or not valid_token(request.cookies.get(csrf_cookie)):
             return PlainTextResponse("Forbidden", status_code=403)
         form = await read_form(request, ("username", "password", "csrf"))
-        if not csrf_matches(form["csrf"], request.cookies.get(CSRF_COOKIE)):
+        if not csrf_matches(form["csrf"], request.cookies.get(csrf_cookie)):
             return PlainTextResponse("Forbidden", status_code=403)
         try:
             username = normalize_username(form["username"])
@@ -167,19 +172,47 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_prox
         peer = request.state.peer
         status, token = await run_in_threadpool(
             authenticate_limited, username, password, peer, request.state.request_id,
-            request.cookies.get(SESSION_COOKIE))
+            request.cookies.get(session_cookie))
         if status == 429:
-            response = login_page("Za dużo prób. Spróbuj później.", status)
+            response = sign_in("Za dużo prób. Spróbuj później.", status)
             response.headers["Retry-After"] = str(RATE_SECONDS)
             return response
         if status == 503:
             return PlainTextResponse("Service unavailable", status_code=503)
         if status != 303:
-            return login_page("Nieprawidłowy login lub hasło.", 401)
+            return sign_in("Nieprawidłowy login lub hasło.", 401)
         response = RedirectResponse("/", status_code=303)
-        set_cookie(response, SESSION_COOKIE, token, SESSION_SECONDS)
-        clear_cookie(response, CSRF_COOKIE)
+        set_cookie(response, session_cookie, token, SESSION_SECONDS)
+        clear_cookie(response, csrf_cookie)
         return response
+
+    async def current_user(request):
+        return await run_in_threadpool(store.session_user, request.cookies.get(session_cookie))
+
+    @app.post("/logout")
+    async def logout(request: Request):
+        if not same_origin(request):
+            return PlainTextResponse("Forbidden", status_code=403)
+        token = request.cookies.get(session_cookie)
+        if not await current_user(request):
+            return PlainTextResponse("Authentication required", status_code=401)
+        form = await read_form(request, ("csrf",))
+        supplied = form["csrf"]
+        if len(supplied) != 64 or not supplied.isascii() or not hmac.compare_digest(
+                supplied, logout_csrf(token)):
+            return PlainTextResponse("Forbidden", status_code=403)
+        await run_in_threadpool(store.revoke, token)
+        response = RedirectResponse("/login", status_code=303)
+        clear_cookie(response, session_cookie)
+        return response
+
+    return app
+
+
+def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_proxy=False):
+    store = Store(db_path)
+    app = auth_app(store, allowed_hosts, session_cookie=SESSION_COOKIE, csrf_cookie=CSRF_COOKIE,
+                   templates=TEMPLATES, behind_proxy=behind_proxy)
 
     async def current_user(request):
         return await run_in_threadpool(store.session_user, request.cookies.get(SESSION_COOKIE))
@@ -200,22 +233,5 @@ def create_app(db_path, allowed_hosts=("127.0.0.1", "localhost"), *, behind_prox
         if user["role"] != "admin":
             return PlainTextResponse("Forbidden", status_code=403)
         return PlainTextResponse("Edge administrator — local laboratory only")
-
-    @app.post("/logout")
-    async def logout(request: Request):
-        if not same_origin(request):
-            return PlainTextResponse("Forbidden", status_code=403)
-        token = request.cookies.get(SESSION_COOKIE)
-        if not await current_user(request):
-            return PlainTextResponse("Authentication required", status_code=401)
-        form = await read_form(request, ("csrf",))
-        supplied = form["csrf"]
-        if len(supplied) != 64 or not supplied.isascii() or not hmac.compare_digest(
-                supplied, logout_csrf(token)):
-            return PlainTextResponse("Forbidden", status_code=403)
-        await run_in_threadpool(store.revoke, token)
-        response = RedirectResponse("/login", status_code=303)
-        clear_cookie(response, SESSION_COOKIE)
-        return response
 
     return app
