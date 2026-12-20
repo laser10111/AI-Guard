@@ -69,3 +69,12 @@ Poniższe wpisy aktualizują ocenę etapu 3 dla laboratoryjnego MVP. Właścicie
 ## 17.12.2026 · pozostałe ryzyko po AG-045
 
 ML-01 i ML-02 pozostają ograniczeniami jakości. ML-03 ograniczono przez kontrolę protokołu, źródeł, wersji i treningu oraz brak importu modelu. Ryzyko pominięcia okna po przeciążeniu, restarcie, rozbieżności zegarów lub w trakcie zapisu wynosi 2 × 2. W labie akceptujemy niepełną statystykę przy zachowaniu niezależnych alertów reguł. Autor sprawdzi retencję, izolację usług, opóźnienia i odtwarzanie w AG-083–085 przed trwałym wdrożeniem.
+
+## 20.12.2026 · etap 6
+
+| ID | Ryzyko | Ocena | Właściciel i postępowanie |
+|---|---|---|---|
+| UI-01 | Wspólny limit pojedynczego panelu może powodować 429 dla innego operatora | 2 × 2 | Autor, etap 7. Zachować loopback i ograniczyć dostęp do hosta. Osobne limity przed rozszerzeniem dostępu. |
+| UI-02 | Dziennik audytu rośnie i może być zmieniony przez operatora systemu | 2 × 2 | Autor, AG-083–084. Retencja, uprawnienia procesów i ochrona archiwum. |
+| UI-03 | Przypisanie historii ML do aktualnego ruchu i ujawnienie statystyki przy pojedynczym kliencie | 2 × 1 | Autor, panel tylko dla administratora, jawne etykiety, brak wskazań per osoba. |
+| UI-04 | Lokalna weryfikacja certyfikatu niedostępna | 2 × 2 | Autor, E11. Nie używać wyjątku TLS. Test sieci w izolowanym CI, lokalne testy w pamięci. |

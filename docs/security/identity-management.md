@@ -50,3 +50,7 @@ katalogu prywatnym. secrets/sources.json powstaje bez nadpisywania, z trybem 060
 Kolektor i eksporter w laboratorium czytają ten sam plik. Token auth i token proxy są różne.
 Nie przekazuj ich w argumentach, zrzutach ani logach. Zmiana kluczy w tym jednorazowym
 laboratorium wymaga nowej instancji testu. Rotacja w działającej usłudze pozostaje w planie.
+
+## Administrator Cloud · etap 6
+
+Osobne konto, host `127.0.0.2` i baza `runtime/panel/identity.sqlite3`. Operator tworzy administratora interaktywnie. Brak kont domyślnych i rejestracji. Obowiązują zasady hasła, sesji oraz limity prób z mechanizmu Edge. Panel używa `__Host-cloud-session` i `__Host-cloud-csrf`. Dostęp wymaga roli admin w aktualnej sesji. Uprawnienie administratora okienka Edge nie przenosi się do panelu Cloud.

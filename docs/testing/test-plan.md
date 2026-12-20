@@ -67,3 +67,7 @@ Weryfikować rozdzielenie okresów i cech, odtwarzalność, wyniki Edge oraz F05
 ## T-ML-API · AG-045, AG-049
 
 Odtworzyć pokaz FastAPI na dwóch klientach. Sprawdzić domyślne wyłączenie, granice czasu i liczby danych, spóźnienia, niespójny zegar, powtórzenia, awarie modelu i konsoli, podmianę protokołu i brak odczytu HTTP. Cztery współbieżne dostawy mają zachować pojedynczy zapis i prawidłowe potwierdzenie. W CI porównać liczbę klientów po eksporcie HTTPS z widocznymi w oknach.
+
+## T-UI-01–03 · AG-050–057
+
+Sprawdzić rozdzielenie sesji, uprawnień, poprawność liczników i bezpieczne renderowanie. Wymagać zapisu operacji przed wydaniem HTML i JSON, także przy błędnym eksporcie. [Macierz niezależnej kontroli](../evidence/stage-06/review.md). Pokaz w przeglądarce obejmuje logowanie, filtrowanie, szerokość strony i zamknięcie sesji.

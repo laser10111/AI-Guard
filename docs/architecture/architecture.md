@@ -112,3 +112,21 @@ Błąd zapisu alertu wycofuje transakcję i daje 503. Dopiero po potwierdzeniu e
 ## Etap 5 · analiza opcjonalna
 
 `create_collector(..., shadow=True)` uruchamia pojedyncze zadanie powiązane z cyklem życia FastAPI. Po zapisie F05 niezależny obserwator czyta bazę tylko do odczytu. Przetwarzanie modelu odbywa się poza pętlą HTTP i poza transakcją. Nie zmieniono odpowiedzi 204 z potwierdzeniem skrótu ani schematu alertu. [Opis i ograniczenia](../machine-learning/shadow.md).
+
+## Etap 6 · panel administratora Cloud
+
+Panel działa w osobnym procesie FastAPI nasłuchującym na `127.0.0.2:9446` przez HTTPS. W laboratorium odczytuje bazę kolektora przez SQLite w trybie `mode=ro`. Własna baza mieści tożsamości i dziennik odczytów. Współdzielimy implementację uwierzytelniania z Edge. Konta, host, sesje i ciasteczka są rozdzielone.
+
+```mermaid
+flowchart TD
+  B["Przeglądarka operatora"] -->|"F10 · HTTPS"| P["Panel Cloud"]
+  P -->|"rola i wpis audytowy"| A["Baza panelu"]
+  P -->|"F09 · po sprawdzeniu roli"| R["Odczyt ograniczony do okresu"]
+  R -->|"tylko odczyt"| L["Zdarzenia i alerty Cloud"]
+  L -->|"agregaty i bezpieczne pola"| R
+  R --> V{"Sesja nadal aktywna?"}
+  V -->|"Tak"| H["HTML lub raport JSON"]
+  V -->|"Nie"| D["Odmowa"]
+```
+
+Odrębny certyfikat serwera panelu i powiązanie z adresem zwrotnym dotyczą laboratorium. Dla wdrożenia przez proxy trzeba osobno ocenić Host, adres klienta i zaufanie do bramy. Nie zmieniono kolektora F05 ani istniejącego pokazu Tk.

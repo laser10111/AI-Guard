@@ -23,3 +23,7 @@ Autor zlecił sprawdzenie, czy ML poprawia wykrywanie. AI przygotowała generato
 ## 17.12.2026 · AG-045, AG-049
 
 Po poleceniu kontynuacji AI zaimplementowała opcjonalny tryb obserwacji, scenariusz demonstracyjny, testy i poprawkę D5-01 oraz przygotowała dokumentację. Autor odpowiada za samodzielne omówienie metody i ocenę przydatności na prezentacji.
+
+## 20.12.2026 · etap 6
+
+Autor zlecił rozpoczęcie etapu i przygotowanie materiałów do audytu. AI przygotowała kod, syntetyczny scenariusz, testy, dowody i pierwszą ocenę. Nie przypisujemy niezależnym recenzentom żadnych wyników przed otrzymaniem ich raportów.

@@ -38,3 +38,9 @@ Krótkie serie są trudne do odróżnienia od pomyłek. Reguły po kalibracji wy
 ## D5-01 · 17.12.2026 · niski · zamknięte
 
 W testach nowego obserwatora zamknięcie wyjścia konsoli powodowało BrokenPipeError i propagację wyjątku przy zamknięciu FastAPI. Publikacja agregatu działa teraz poza pętlą HTTP. Problemy z wyjściem oznaczamy lokalnie jako `output=unavailable`. Retest `test_console_failure_keeps_observer_running` i pełna regresja PASS.
+
+## D6-01 i D6-02 · 20.12.2026
+
+D6-01 · niskie · zamknięte. Błędne pola formularza raportu powodowały odpowiedź 400 bez audytu. Odtworzono nieudanym testem oczekującym jednego wpisu, zaobserwowano zero. Dodano obsługę InvalidForm w procedurze eksportu. Retest potwierdził wpis o odmowie.
+
+D6-02 · funkcjonalne · zamknięte. W przeglądzie kodu stwierdzono możliwość wyświetlenia numeru strony wyższego niż liczba dostępnych stron. Po sprawdzeniu liczby wyników zwracamy 400. Test `test_invalid_page_and_malformed_export_audit` PASS. Dla tej drugiej obserwacji nie zapisano osobnego testu sprzed poprawki.

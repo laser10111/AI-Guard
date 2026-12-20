@@ -51,3 +51,7 @@ Reguły pracują na zweryfikowanych decyzjach v2. Alert nie blokuje konta. Ident
 ## AG-045 · tryb obserwacyjny
 
 Opcja lokalna, brak wejścia konfiguracyjnego przez sieć. Model korzysta tylko z zatwierdzonych zdarzeń w bazie przez połączenie SQLite `mode=ro` z limitem oczekiwania 250 ms. Czas odbioru pochodzi z kolektora. Model nie zmienia uprawnień, sesji ani alertów. Brak danych identyfikujących w komunikatach diagnostycznych. Jeden cykl obliczeń na zamknięte okno i limity wejścia ograniczają obciążenie. [Audyt](audits/stage-05.md).
+
+## Panel · AG-050–057
+
+HTTPS, kontrola hosta i roli, osobna sesja, odrębne dowody CSRF dla eksportu i wylogowania. Odpowiedzi panelu bez przechowywania w pamięci podręcznej. Brak skryptów w aplikacji, style z własnego hosta, automatyczne kodowanie HTML. Okresy i filtry z listy dozwolonych wartości, po 8 wyników na stronę, odrzucenie przekroczenia 5000 zdarzeń lub 5000 alertów. Jeden proces obsługuje maksymalnie 12 współbieżnych połączeń według konfiguracji Uvicorn. Limit panelu wynosi 120 żądań w ruchomej minucie z wyjątkiem wylogowania.

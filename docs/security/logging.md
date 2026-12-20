@@ -59,3 +59,7 @@ Obowiązuje [F05](../architecture/data-flow.md). Widoczne są też limitowanie w
 ## Alerty v0.3.0
 
 Tabela `alerts` przechowuje powód jako kod i identyfikatory dowodów. W prywatnym laboratorium można dopasować je do event_id źródła edge-auth-local. W widoku Alerty godzina oznacza koniec serii w UTC. Zapisany próg wskazuje minimalną liczbę zdarzeń, a nie sumę w całym dzienniku. Surowe żądania, hasła i teksty loginów nie trafiają do alertu. Odświeżenie listy nie uruchamia detekcji ponownie. Retencję tabel `login_signals` oraz `alerts` należy uwzględnić razem ze zdarzeniami w AG-083.
+
+## Dziennik panelu
+
+`panel_audit` zapisuje UTC, pseudonim aktora lub brak przy nieznanej sesji, operację i kod odpowiedzi. Obejmuje wyniki uwierzytelnienia, odczyt panelu, eksport i udane wylogowanie. Nie kopiuje treści raportu, hasła ani wartości ciasteczka. Wczesne odrzucenia przed procedurą obsługi, np. niepoprawny Host lub globalny limit, pozostają poza dziennikiem. Błąd zapisu audytu odczytu uniemożliwia zwrócenie danych.

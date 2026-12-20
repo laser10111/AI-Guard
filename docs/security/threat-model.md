@@ -72,3 +72,14 @@ Granica zaufania obejmuje sprawdzony kod generatora, lokalne zależności i prot
 ## Etap 5 · obserwacja w Cloud
 
 S i T ograniczają uwierzytelnienie F05, przekazywanie wyłącznie zatwierdzonych danych oraz kontrola pochodzenia modelu względem kodu w Git. R pozostaje ograniczeniem, bo nie utrwalamy predykcji. Dla I nie udostępniamy agregatów przez HTTP. D ograniczają stałe okna, indeks, limit odczytu oraz pomijanie nadmiarowych okien. E ogranicza brak funkcji decyzyjnych i brak deserializacji binarnych modeli. Proces nadal ma uprawnienia kolektora. Połączenie SQLite tylko do odczytu nie stanowi izolacji procesowej.
+
+## STRIDE · panel administratora
+
+| Kategoria | Ryzyko | Kontrola w wersji laboratoryjnej |
+|---|---|---|
+| S | Przejęcie roli przez sesję innego systemu | Oddzielny host, konto i baza panelu, sesja tylko przez HTTPS |
+| T | Modyfikacja filtrów lub wymuszenie eksportu | Lista parametrów, brak duplikatów, POST, Origin i token związany z operacją |
+| R | Brak śladu odczytu | Zapis wyniku operacji lokalnie, odmowa wydania danych przy błędzie dziennika |
+| I | Odczyt cudzych rekordów, zapisany HTML | Brak tras obiektowych, RBAC, kodowanie szablonów, raport bez identyfikatorów |
+| D | Koszt zapytań i współdzielony limit | Zakres czasu, indeksy, limity liczby rekordów i żądań. Możliwa czasowa niedostępność dla operatora |
+| E | Zmiana roli podczas odczytu | Ponowne sprawdzenie sesji po zapytaniu. Dostęp do plików lokalnych pozostaje w granicy zaufania |

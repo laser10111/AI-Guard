@@ -1,4 +1,14 @@
-# AI Guard · v0.4.0 · 17.12.2026
+# AI Guard · etap 6 · 20.12.2026 · AUDIT
+
+Gałąź stage-06-dashboard od develop 852bfa6 po PR #9. [Kod do recenzji](https://github.com/laser10111/AI-Guard/commit/d8c0a4f182048f08e172cc13fe4cc5bebe56dc81) · [instrukcja dla recenzenta](docs/evidence/stage-06/review.md) · [dowody](docs/evidence/stage-06/verification.md) · [audyt własny](docs/security/audits/stage-06.md).
+
+AG-050–057 w audycie. Osobny panel HTTPS na 127.0.0.2:9446 ma własne tożsamości, dostęp do Cloud tylko do odczytu, filtrowanie, statystyki, alerty, opcjonalną ocenę ML oraz eksport zbiorczy JSON. Pokaz Tk z etapu 4 jest odrębny. Do testów w pamięci wystarczy dedykowane środowisko w kopii Work.
+
+Pełna lokalna regresja Windows 128 i 18 podprzypadków PASS, 89% pokrycia. [CI kodu](https://github.com/laser10111/AI-Guard/actions/runs/50660750042) Windows i Linux PASS. Chrome i HTTPS panelu sprawdzono w CI Linux. Lokalna weryfikacja certyfikatu oraz lokalny pip-audit BLOCKED. D6-01 i D6-02 poprawione, retest PASS.
+
+Security Gate otwarta. Bez integracji na czas niezależnego przeglądu. Przy wznowieniu sprawdź stan gałęzi i CI. Skonsoliduj faktycznie przekazane uwagi, zweryfikuj je w izolacji, dodaj testy, popraw i powtórz ocenę. Nie rozpoczynać etapu 7 ani nie zmieniać main bez zgody. Prezentacja etapów 4–5 przypada 16.01.2027.
+
+## Historia etapu 5 · v0.4.0 · 17.12.2026
 
 **Etap 5 · AG-041–049 · Security Gate PASS dla opcjonalnego obserwatora 9dbae23.** [Audyt](docs/security/audits/stage-05.md) · [dowody](docs/evidence/stage-05/verification.md) · [CI Windows i Linux](https://github.com/laser10111/AI-Guard/actions/runs/50102333586).
 

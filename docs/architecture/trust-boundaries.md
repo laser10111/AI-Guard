@@ -66,3 +66,7 @@ Nie izoluje operatora systemu ani użytkownika z możliwością wybrania demonst
 ## TB05 · etap 4
 
 Źródło uprawnione do wysyłania telemetrii nie uzyskuje prawa odczytu alertów. Kolektor sam wybiera regułę, priorytet i ID alertu. Proxy nie może wskazać docelowego konta. Podgląd administratora korzysta z lokalnej bazy wyłącznie w trybie demonstracyjnym. Ochrona komputera i bazy nadal należy do granicy zaufania. Posiadacz klucza źródła może dostarczyć fałszywe, poprawnie sformatowane sygnały.
+
+## TB06 · wersja laboratoryjna etapu 6
+
+Panel nie przyjmuje tokenów źródeł. Osobny adres, port i plik tożsamości ograniczają przenikanie sesji. Zasoby interfejsu pochodzą z lokalnych szablonów. Walidacja roli odbywa się przed odczytem i po nim. Operator systemu oraz zainstalowana kopia aplikacji pozostają zaufani. `mode=ro` ogranicza połączenie SQLite, bez gwarancji odrębnych praw systemowych procesu.

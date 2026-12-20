@@ -1,4 +1,21 @@
-# AI Guard — detekcja logowań i obserwacja ML v0.4.0
+# AI Guard · panel Cloud · etap 6 w audycie
+
+[Instrukcja niezależnego audytu](docs/evidence/stage-06/review.md) · [Testy i odtworzenie](docs/evidence/stage-06/verification.md) · [Przegląd wewnętrzny](docs/security/audits/stage-06.md).
+
+Panel jest osobną usługą Cloud. Aplikacja okienkowa poniżej zachowuje dotychczasowe działanie. Dane testowe i wynik oczekiwany znajdują się w `docs/evidence/stage-06/`.
+
+### Uruchomienie w przygotowanym laboratorium
+
+W Bash z katalogu głównego projektu na gałęzi `stage-06-dashboard`, z aktywnym środowiskiem Python 3.13 i zależnościami projektu, użyj prywatnego katalogu laboratorium wskazanego przez zmienną `LAB`. Wymagane są istniejąca baza kolektora `runtime/cloud/events.sqlite3`, plik `certs/panel-cert.pem` z adresem IP 127.0.0.2 oraz odpowiadający mu prywatny klucz `certs/panel-key.pem`. Klient musi zweryfikować certyfikat. Przy błędzie przerwij próbę. Gotowy test bez potrzeby własnej konfiguracji TLS opisuje [procedura izolowana](docs/evidence/stage-06/verification.md).
+
+```bash
+python -m cloud.panel --lab "${LAB:?}" create-admin operator
+python -m cloud.panel --lab "${LAB:?}" serve --shadow
+```
+
+Pierwsze polecenie wykonaj tylko przy tworzeniu fikcyjnego konta Cloud. Dwukrotnie podaj unikalne hasło laboratoryjne mające 12–128 znaków. Oczekuj `Cloud administrator created.`. Drugie uruchamia panel pod adresem `https://127.0.0.2:9446/login` i opcjonalną ocenę ML. Po zalogowaniu możesz filtrować logowania, sprawdzać alerty i pobrać agregaty JSON. Ctrl+C zatrzymuje usługę. Nie używaj hasła Edge. Przy pracy na Windows w kopii Work zacznij od testów w pamięci, ponieważ lokalny HTTPS jest zablokowany przez błąd weryfikacji certyfikatu.
+
+## Detekcja logowań i obserwacja ML v0.4.0
 
 [Porównanie reguł z Isolation Forest](docs/machine-learning/ml-evaluation.md) · [Jak odtworzyć eksperyment](docs/evidence/stage-05/verification.md). Reguły tworzą alerty. Model działa opcjonalnie w tle i podaje wyłącznie statystykę lokalną.
 

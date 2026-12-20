@@ -137,14 +137,14 @@ Gałąź: `stage-06-dashboard`
 
 | ID | Zadanie | Priorytet | Status |
 |---|---|---|---|
-| AG-050 | Panel administratora | P0 | IN PROGRESS |
-| AG-051 | Lista zdarzeń logowania | P0 | IN PROGRESS |
-| AG-052 | Lista alertów bezpieczeństwa | P0 | IN PROGRESS |
-| AG-053 | Wizualizacja statystyk | P0 | IN PROGRESS |
-| AG-054 | Prezentacja wyników ML | P0 | IN PROGRESS |
-| AG-055 | Filtrowanie zdarzeń | P1 | IN PROGRESS |
-| AG-056 | Eksport raportów | P2 | IN PROGRESS |
-| AG-057 | Audyt, poprawki i retest | P0 | IN PROGRESS |
+| AG-050 | Panel administratora | P0 | AUDIT |
+| AG-051 | Lista zdarzeń logowania | P0 | AUDIT |
+| AG-052 | Lista alertów bezpieczeństwa | P0 | AUDIT |
+| AG-053 | Wizualizacja statystyk | P0 | AUDIT |
+| AG-054 | Prezentacja wyników ML | P0 | AUDIT |
+| AG-055 | Filtrowanie zdarzeń | P1 | AUDIT |
+| AG-056 | Eksport raportów | P2 | AUDIT |
+| AG-057 | Audyt, poprawki i retest | P0 | AUDIT |
 
 ## 8. Etap 7 – Infrastruktura i DevSecOps
 

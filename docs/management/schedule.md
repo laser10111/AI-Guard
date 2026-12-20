@@ -78,3 +78,7 @@ Przeprowadzono niezależny test syntetyczny po zamrożeniu protokołu. [Wynik do
 ## 17.12.2026 · AG-045, AG-049
 
 Zintegrowano opcjonalną ocenę modelu w tle. [Pokaz](../machine-learning/shadow.md) i wyniki porównania są gotowe do przećwiczenia przed 16.01.2027. Etap 6 pozostaje poza zakresem.
+
+## 20.12.2026 · etap 6
+
+Przygotowano wersję do przeglądu z gałęzi stage-06-dashboard i zestaw danych kontrolnych. Kolejny krok to konsolidacja uwag audytorów, poprawki i ponowna weryfikacja przed integracją. Data prezentacji etapów 4–5 pozostaje 16.01.2027.

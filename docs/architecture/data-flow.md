@@ -1,6 +1,6 @@
 # Przepływy danych i kontrakt zdarzeń
 
-W etapie 3 sprawdzono F01–F06. Etap 4 wdraża część regułową F07–F08. Etap 5 dodaje opcjonalną ocenę ML do F07. Panel F09–F10 pozostaje w planie.
+W etapie 3 sprawdzono F01–F06. Etap 4 wdraża część regułową F07–F08. Etap 5 dodaje opcjonalną ocenę ML do F07. Etap 6 udostępnia F09–F10 w osobnym panelu na loopback.
 
 ```mermaid
 flowchart TD
@@ -16,6 +16,7 @@ flowchart TD
   ANALYSIS -->|"F08: alert i uzasadnienie"| ALERTS["Baza alertów"]
   EVENTS -->|"F09: autoryzowany odczyt"| PANEL["Panel"]
   ALERTS -->|"F09: autoryzowany odczyt"| PANEL
+  PANEL -->|"Dziennik operacji"| AUDIT["Baza panelu"]
   ADMIN["Administrator"] -->|"F10: sesja admina przez TLS"| PANEL
 ```
 

@@ -13,7 +13,7 @@ W wersji 0.1.0 wdrożono C02 i C03 w laboratorium, C09 działa jako osobny ekspe
 | C07 | SQLite Cloud | Zdarzenia, konta administratorów, alerty i audyt | Tylko proces Cloud; niezależny wolumen | 3 |
 | C08 | Reguły / Python | Liczba nieudanych logowań, godzina i częstość | Cloud; okna czasowe, bez automatycznych blokad | 4 |
 | C09 | Isolation Forest / scikit-learn | Ocena tych samych okien, porównanie metryk | Opcjonalna analiza zamkniętych okien w Cloud | 1, 5 |
-| C10 | Panel / Jinja2, HTML, Bootstrap, Chart.js | Zdarzenia i alerty tylko dla admina | Cloud przez proxy; zasoby lokalne | 6 |
+| C10 | Panel / FastAPI, Jinja2, CSS, SVG | Zdarzenia, alerty, ML i raport dla admina | Osobny serwer TLS na loopback, zasoby lokalne | 6 |
 | C11 | Docker Compose, Pytest, CI | Odtwarzanie labu i kontrole zmian | Osobny projekt testowy, bez socketu Docker w kontenerach | 1: testy PoC; 7: infrastruktura |
 
 Porty to projekt, nie aktualnie uruchomione usługi. Bezpieczeństwo etapów 2–3 obejmuje

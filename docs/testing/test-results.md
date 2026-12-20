@@ -43,3 +43,7 @@ Lokalnie 111 testów i 18 podprzypadków PASS na Windows, w tym 9 testów porów
 ## T-ML-API · 17.12.2026
 
 [Dowody](../evidence/stage-05/verification.md) · [CI 9dbae23](https://github.com/laser10111/AI-Guard/actions/runs/50102333586). Windows lokalnie i w CI 120 testów i 18 podprzypadków PASS. Linux 119 i 18 PASS, 1 pominięty. Pokrycie instrukcji Windows 89%, Linux 72%. Przepływ danych po HTTPS sprawdzony w CI Linux. D5-01 zamknięte po ponownym teście.
+
+## T-UI-01–03 · 20.12.2026
+
+[Wyniki i zakres](../evidence/stage-06/verification.md) · [CI d8c0a4f](https://github.com/laser10111/AI-Guard/actions/runs/50660750042). 8/8 testów panelu, 128 testów na Windows i 127 na Linux z jednym pominięciem. Na obu platformach zaliczono 18 podprzypadków. Chrome i test sieciowy panelu w CI Linux PASS. Lokalny klient HTTPS i lokalny pip-audit BLOCKED.
